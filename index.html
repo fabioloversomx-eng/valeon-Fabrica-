@@ -24,6 +24,7 @@ body.office #mapbox{width:min(330px,36vw)}
 .hv.on{opacity:1}
 #stage.lobby{background-image:url(lobby.jpg)}
 #stage.office{background-image:url(office.jpg)}
+#homeStill{z-index:2!important;pointer-events:none}body.in #homeStill{display:none}
 #hud #people,#hud #clock{display:none}body.in #hud #people,body.in #hud #clock{display:inline-flex}
 #floorfade{position:fixed;left:0;right:0;bottom:0;height:30vh;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(11,37,69,0) 0%,rgba(11,37,69,.45) 70%,rgba(11,37,69,.6) 100%);display:none}body.in #floorfade{display:block}
 body.tecnico .hv{object-position:72% 50%;transform:none}#stage.tecnico{background-position:72% 50%}
@@ -136,7 +137,7 @@ select{min-height:48px;border-radius:10px;border:2px solid var(--y);padding:0 14
   </div>
 </div>
 
-<video class="hv" id="hv0" muted playsinline preload="auto"></video><video class="hv" id="hv1" muted playsinline preload="auto"></video><video id="pv" muted playsinline loop preload="auto"></video><div id="pvtag"></div><div id="pipring"></div><div id="mapbox"></div><div id="pipname">Valentina</div><div id="floorfade"></div><div id="andres" aria-label="Andrés, asesor comercial"><video id="aIdle" muted loop playsinline preload="none"></video><video id="aTalk" muted loop playsinline preload="none"></video><video id="aLS" playsinline preload="auto"></video>
+<img class="hv on" id="homeStill" src="lobby_v.jpg" alt=""><video class="hv" id="hv0" muted playsinline preload="auto"></video><video class="hv" id="hv1" muted playsinline preload="auto"></video><video id="pv" muted playsinline loop preload="auto"></video><div id="pvtag"></div><div id="pipring"></div><div id="mapbox"></div><div id="pipname">Valentina</div><div id="floorfade"></div><div id="andres" aria-label="Andrés, asesor comercial"><video id="aIdle" muted loop playsinline preload="none"></video><video id="aTalk" muted loop playsinline preload="none"></video><video id="aLS" playsinline preload="auto"></video>
 <div class="ap"><div class="ah"><div><b>Andrés</b><span id="asub">Asesor comercial · Valeon</span></div><button class="ax" id="aclose" aria-label="Cerrar">×</button></div>
 <div id="alog" aria-live="polite"></div>
 <form id="aform"><input id="ain" autocomplete="off" placeholder="Escriba aquí…"><button type="button" id="amic" aria-label="Hablar">🎤</button><button type="submit" id="asend">Enviar</button></form>
