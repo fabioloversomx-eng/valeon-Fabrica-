@@ -71,6 +71,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 #start{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:flex-start;background:linear-gradient(90deg,rgba(11,37,69,.94) 0%,rgba(11,37,69,.85) 38%,rgba(11,37,69,0) 52%);color:#fff;padding:16px 4vw;overflow:auto}
 #start .box{width:min(500px,100%);text-align:center}
 #vhello{position:fixed;right:3vw;top:14vh;z-index:21;background:#fff;color:#0b2545;font-weight:700;padding:12px 16px;border-radius:16px 16px 4px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:260px;font-size:15px}
+#vhello{display:flex;align-items:center;gap:12px}#vhello .vfoto{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;border:3px solid #ffd400}#vhello span{flex:1}#vplay{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#ffd400;font-size:20px;cursor:pointer}#vhello.talk .vfoto{box-shadow:0 0 0 4px rgba(255,212,0,.5)}
 #vhello b{color:#0b2545}
 @media(max-width:760px){#start{background:linear-gradient(180deg,rgba(11,37,69,0) 0%,rgba(11,37,69,.85) 38%,rgba(11,37,69,.95) 100%);align-items:flex-end}#vhello{top:12px;right:12px;left:12px;max-width:none}}
 #stage.pip{z-index:5;clip-path:circle(84px at 112px calc(100% - 270px));pointer-events:none}
@@ -120,7 +121,7 @@ select{min-height:48px;border-radius:10px;border:2px solid var(--y);padding:0 14
 <body>
 <div id="stage"></div>
 
-<div id="vhello">¡Hola! Soy <b>Valentina</b>. Elija su país y lo acompaño en la visita a la fábrica.</div>
+<div id="vhello"><img src="val.jpg" alt="Valentina" class="vfoto"><span>¡Hola! Soy <b>Valentina</b>. Elija su país y lo acompaño en la visita a la fábrica.</span><button id="vplay" type="button" aria-label="Escuchar a Valentina">🔊</button></div>
 <div id="start">
   <div class="box">
     <h1>Elija su avatar</h1>
@@ -134,7 +135,7 @@ select{min-height:48px;border-radius:10px;border:2px solid var(--y);padding:0 14
       <select id="country"><optgroup label="Centroamérica y México"><option value="GT">Guatemala</option><option value="MX">México</option><option value="SV">El Salvador</option><option value="HN">Honduras</option><option value="NI">Nicaragua</option><option value="CR">Costa Rica</option><option value="PA">Panamá</option><option value="BZ">Belize (English)</option></optgroup><optgroup label="Caribe"><option value="DO">República Dominicana</option><option value="PR">Puerto Rico</option><option value="CU">Cuba</option><option value="JM">Jamaica (English)</option><option value="TT">Trinidad and Tobago (English)</option><option value="BS">Bahamas (English)</option><option value="BB">Barbados (English)</option><option value="GY">Guyana (English)</option></optgroup><optgroup label="Sudamérica"><option value="CO">Colombia</option><option value="VE">Venezuela</option><option value="EC">Ecuador</option><option value="PE">Perú</option><option value="BO">Bolivia</option><option value="CL">Chile</option><option value="PY">Paraguay</option><option value="UY">Uruguay</option><option value="AR">Argentina</option></optgroup><optgroup label="Otros"><option value="XX">Otro país (español)</option><option value="XE">Other country (English)</option></optgroup></select>
     </div>
     <button id="enter" class="btn-y">Entrar a la fábrica</button>
-    <div class="note">Active el sonido · responda con el micrófono o con los botones.</div>
+    <div class="note">Active el sonido: Valentina lo guía con su voz.</div>
   </div>
 </div>
 
@@ -425,5 +426,6 @@ document.querySelectorAll('.av').forEach(b=>b.onclick=()=>{document.querySelecto
 $('enter').onclick=()=>{voUnlock();document.body.classList.add('in');$('homeTxt').textContent=(C[$('country').value]||{}).l==='en'?'Home':'Inicio';st.cc=$('country').value;st.lang=C[st.cc].l;document.documentElement.lang=st.lang;$('start').style.display='none';$('vhello').style.display='none';$('bottom').style.display='';tick();setInterval(tick,6e4);$('people').innerHTML=T[st.lang].ppl(1);pushPresence();if(tts){try{tts.speak(' ').catch(()=>{})}catch(e){}}tour()};
 }
 </script>
+<script>(function(){var a=new Audio("voz/v45.mp3"),done=false,h=document.getElementById("vhello"),b=document.getElementById("vplay"),s=document.getElementById("start");if(!h||!b)return;a.onplay=function(){h.classList.add("talk")};a.onended=a.onpause=function(){h.classList.remove("talk")};function go(){done=true;try{a.currentTime=0;a.play().catch(function(){})}catch(e){}}b.addEventListener("click",function(e){e.stopPropagation();go()});if(s)s.addEventListener("pointerdown",function(e){if(!done&&e.target.id!=="enter")go()},true);var en=document.getElementById("enter");if(en)en.addEventListener("click",function(){try{a.pause()}catch(e){}});})();</script>
 </body>
 </html>
