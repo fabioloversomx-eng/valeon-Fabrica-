@@ -175,7 +175,7 @@ function look(m){ // 'idle' | 'talk' | 'clip'
   if(m==='talk'){TLK.play().catch(()=>{})} else {TLK.pause()}
   if(m!=='clip'){V1.classList.remove('on')}
 }
-function sub(who,text){$('sub').innerHTML='<span class="who'+(who==='USTED'?' cli':'')+'">'+who+'</span>'+esc(text);if(who==='JOHANA')$('qsay').innerHTML='<span class="who">JOHANA</span>'+esc(text)}
+function sub(who,text){text=String(text||'').replace(/\[[^\]]{1,40}\]\s*/g,'').trim();$('sub').innerHTML='<span class="who'+(who==='USTED'?' cli':'')+'">'+who+'</span>'+esc(text);if(who==='JOHANA')$('qsay').innerHTML='<span class="who">JOHANA</span>'+esc(text)}
 function clip(src){
   const my=RUN;
   return new Promise(res=>{let d=false;const fin=()=>{if(d||my!==RUN)return;d=true;res()};
@@ -187,6 +187,7 @@ function micState(s,t){const m=$('mic');m.className=s;$('micT').textContent=t}
 // ===== Entrada =====
 $('enter').onclick=async()=>{
   const ent=$('ent');
+  IDL.src='clips/j00_escucha.mp4';TLK.src='clips/j00_habla.mp4';
   [IDL,TLK].forEach(v=>{v.muted=true;v.play().then(()=>v.pause()).catch(()=>{})});
   V1.muted=true;V1.src='clips/j01_saludo.mp4';V1.play().then(()=>V1.pause()).catch(()=>{});
   const h=new Date().getHours();const cli='clips/'+(h<12?'cli_dias':h<19?'cli_tardes':'cli_noches')+'.mp3';
@@ -225,11 +226,11 @@ async function startConv(){
     onDisconnect:()=>{if(my!==RUN)return;conv=null;ended()},
     onError:(e)=>{console.log('conv error',e)}
   };
-  try{conv=await ElevenLabsClient.Conversation.startSession({agentId:AGENT,...cb})}
-  catch(e){
+  try{const p=ElevenLabsClient.Conversation.startSession({agentId:AGENT,connectionType:'websocket',...cb});window.__p=p;conv=await p;window.__conv=conv;console.log('session ok')}
+  catch(e){console.log('start1 fail',String(e&&e.message||e));
     // sin micrófono: conversación por escrito
-    try{cb.overrides.conversation.textOnly=true;conv=await ElevenLabsClient.Conversation.startSession({agentId:AGENT,textOnly:true,...cb});micState('off','Sin micrófono: escríbale a Johana aquí abajo');$('tin').focus()}
-    catch(e2){micState('off','No pude conectar con Johana. Escríbale por WhatsApp.');ended()}
+    try{cb.overrides.conversation.textOnly=true;conv=await ElevenLabsClient.Conversation.startSession({agentId:AGENT,connectionType:'websocket',textOnly:true,...cb});micState('off','Sin micrófono: escríbale a Johana aquí abajo');$('tin').focus()}
+    catch(e2){console.log('start2 fail',String(e2&&e2.message||e2));micState('off','No pude conectar con Johana. Escríbale por WhatsApp.');ended()}
   }
 }
 function ended(){
