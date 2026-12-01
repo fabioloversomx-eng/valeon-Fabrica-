@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Valefab Solar · Platique con Johana</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b2545;--blue:#1565c0;--y:#ffd400;--g:#1f9d55;--mute:#5b6b80;--line:#e3e8ef}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#06101f;font:16px/1.5 Inter,system-ui,sans-serif;color:#fff}
+#scene{position:fixed;inset:0;background:#06101f url(oficina.jpg) 50% 40%/cover no-repeat;transition:filter .8s ease,transform 1.2s ease}
+#scene.intro{opacity:0}
+#scene{transition:opacity .9s ease,filter .8s ease}
+#facade{position:fixed;inset:0;z-index:9;background:#06101f url(fachada.jpg) 50% 60%/cover no-repeat;transform-origin:50% 66%;transition:transform 1.6s cubic-bezier(.5,0,.2,1),opacity .7s ease 1.1s}
+#facade.go{transform:scale(4.2);opacity:0}
+#facade::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,16,31,.45) 0%,rgba(6,16,31,0) 18%,rgba(6,16,31,0) 52%,rgba(6,16,31,.82) 100%)}
+#shade{position:fixed;left:0;right:0;bottom:0;height:55vh;background:linear-gradient(180deg,rgba(6,16,31,0),rgba(6,16,31,.85) 65%,rgba(6,16,31,.95));pointer-events:none}
+/* intro */
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:max(28px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom));z-index:10;transition:opacity .5s;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+#intro .top{margin-top:2vh}#intro .bot{display:flex;flex-direction:column;align-items:center}
+#intro small{letter-spacing:.32em;font-weight:600;color:var(--y);font-size:13px}
+#intro h1{font-size:clamp(32px,5.5vw,56px);font-weight:800;line-height:1.05;margin:10px 0 6px;letter-spacing:-.02em}
+#intro h1 span{display:block;font-weight:300;font-size:.55em;letter-spacing:0;margin-top:8px}
+#intro p{opacity:.8;margin:0 0 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border:0;border-radius:12px;font:700 18px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn-y{background:var(--y);color:var(--navy)}
+.btn-w{background:#fff;color:var(--navy)}
+.btn-g{background:var(--g);color:#fff}
+.btn-o{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px)}
+.btn:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+#intro .note{font-size:13px;opacity:.6;margin-top:16px}
+/* bottom */
+#bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:16px 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}
+#sub{max-width:760px;text-align:center;font-size:clamp(17px,2.3vw,21px);line-height:1.45;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#sub .who{display:block;font-size:11px;letter-spacing:.26em;font-weight:700;color:var(--y);margin-bottom:4px}
+#acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:760px}
+#acts .link{background:none;border:0;color:#fff;text-decoration:underline;font:600 15px Inter,sans-serif;cursor:pointer;opacity:.85;padding:8px}
+/* info card */
+#card{position:fixed;z-index:6;right:4vw;top:50%;transform:translateY(-62%);width:min(380px,calc(100% - 32px));background:#fff;color:var(--navy);border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#card .ico{width:64px;height:64px;border-radius:16px;background:#fff7cc;display:grid;place-items:center;font-size:34px;margin-bottom:12px}
+#card h2{margin:0 0 6px;font-size:22px;line-height:1.2}
+#card p{margin:0;color:var(--mute);font-size:15px}
+#card .step{font-size:12px;letter-spacing:.2em;font-weight:700;color:var(--blue);margin-bottom:6px}
+#card label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px;color:var(--navy)}
+#card input,#card select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:10px;padding:0 12px;font:16px Inter,sans-serif;color:var(--navy)}
+#card .hint{font-size:12px;color:var(--mute);margin-top:3px}
+#card .err{color:#b42318;font-size:14px;margin-top:8px}
+#card .btn{width:100%;margin-top:14px}
+#prev{width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:10px}
+@media(max-width:760px){#card{left:16px;right:16px;width:auto;top:16px;transform:none;max-height:calc(100% - 330px);overflow:auto}#scene{background-position:42% 30%}}
+/* quote */
+#quote{position:fixed;inset:0;z-index:20;background:rgba(6,16,31,.92);overflow:auto;padding:24px 12px 40px;opacity:0;transition:opacity .5s}
+#quote.on{opacity:1}
+.sheet{max-width:760px;margin:0 auto;background:#fff;color:var(--navy);border-radius:14px;padding:clamp(18px,4vw,40px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.sh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid var(--navy);padding-bottom:14px}
+.logo{font-weight:800;font-size:26px;letter-spacing:.04em;color:var(--navy)}.logo b{color:var(--blue)}.logo small{display:block;font-size:11px;font-weight:600;letter-spacing:.2em;color:var(--mute)}
+.meta{text-align:right;font-size:13px;color:var(--mute)}.meta b{color:var(--navy);font-size:15px}
+.for{margin:16px 0 4px;font-size:14px;color:var(--mute)}.for b{display:block;font-size:22px;color:var(--navy)}
+.sec{margin-top:18px}.sec h3{margin:0 0 8px;font-size:12px;letter-spacing:.2em;color:var(--blue)}
+.rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rows div{background:#f4f6f9;border-radius:10px;padding:10px 12px}.rows span{display:block;font-size:12px;color:var(--mute)}.rows b{font-size:18px}
+.sys{font-size:17px}.sys b{font-size:20px}
+.inc{margin:6px 0 0;padding-left:20px;color:var(--navy)}.inc li{margin:2px 0}
+.price{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background:var(--navy);color:#fff;border-radius:12px;padding:16px 18px;margin-top:18px}
+.price .big{font-size:clamp(30px,6vw,42px);font-weight:800;line-height:1}.price small{opacity:.8;font-size:13px}
+.save{background:#e9f7ef;color:#14532d;border-radius:12px;padding:14px 16px;margin-top:12px}
+.bars{display:grid;gap:6px;margin-top:10px;font-size:13px}.bar{display:flex;align-items:center;gap:8px}.bar i{display:block;height:14px;border-radius:7px}
+.pay{border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:12px}
+.valid{font-size:12px;color:var(--mute);margin-top:14px}
+.q-acts{max-width:760px;margin:16px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.q-acts .wide{grid-column:1/-1}
+#qsay{max-width:760px;margin:0 auto 14px;text-align:center;color:#fff;font-size:17px}
+#qsay .who{display:block;font-size:11px;letter-spacing:.26em;font-weight:700;color:var(--y)}
+@media(max-width:560px){.rows{grid-template-columns:1fr 1fr}.q-acts{grid-template-columns:1fr}}
+#skip{position:fixed;top:14px;right:14px;z-index:11;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+
+.jv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:1;opacity:0;transition:opacity .35s ease;pointer-events:none;background:transparent}
+.jv.on{opacity:1}
+#ent{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:9;opacity:0;transition:opacity .7s ease;pointer-events:none;background:#06101f}
+#ent.on{opacity:1}
+@media(max-width:760px){.jv{object-position:42% 30%}}
+#shade{z-index:2}
+#nav{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;z-index:30;display:flex;justify-content:space-between;pointer-events:none}
+#nav>div{display:flex;gap:8px}
+#nav button{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(6,16,31,.55);backdrop-filter:blur(8px);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+#nav button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+#nav #pauseBtn.paused{background:var(--y);color:var(--navy);border-color:var(--y)}
+#sub .who.cli{color:#9fd3ff}
+@media(max-width:760px){#card{top:68px}}
+</style>
+/* ===== versión IA ===== */
+#live{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:760px}
+#mic{display:flex;align-items:center;gap:10px;font:600 14px Inter,sans-serif;color:#fff;opacity:.9}
+#mic i{width:14px;height:14px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 0 rgba(46,204,113,.6);animation:pulse 1.6s infinite}
+#mic.talk i{background:var(--y);animation:none}
+#mic.off i{background:#888;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,204,113,.6)}70%{box-shadow:0 0 0 12px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+@media (prefers-reduced-motion:reduce){#mic i{animation:none}}
+#chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#chips button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);backdrop-filter:blur(8px);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+#tform{display:flex;gap:8px;width:100%;max-width:520px}
+#tform input{flex:1;min-height:46px;border-radius:23px;border:1px solid rgba(255,255,255,.35);background:rgba(6,16,31,.6);color:#fff;padding:0 16px;font:16px Inter,sans-serif}
+#tform button{min-height:46px;padding:0 18px;border-radius:23px;border:0;background:var(--y);color:var(--navy);font:700 15px Inter,sans-serif;cursor:pointer}
+#seeQ{min-height:44px}
+#up{position:fixed;z-index:15;left:50%;top:50%;transform:translate(-50%,-60%);width:min(360px,calc(100% - 32px));background:#fff;color:var(--navy);border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center}
+#up h2{margin:0 0 6px;font-size:20px}#up p{margin:0 0 12px;color:var(--mute);font-size:14px}
+#up .btn{width:100%}#up .x{background:none;border:0;color:var(--mute);font:600 14px Inter,sans-serif;margin-top:8px;cursor:pointer;min-height:40px}
+#up .err{color:#b42318;font-size:14px;margin-top:8px}
+#qsay{min-height:1.5em}
+#endbox{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+</style>
+</head>
+<body>
+<div id="scene" class="intro" role="img" aria-label="Johana en la oficina de Valefab Solar"></div>
+<video class="jv" id="idle" playsinline muted loop preload="auto"></video><video class="jv" id="talk" playsinline muted loop preload="auto"></video><video class="jv" id="v1" playsinline preload="auto"></video>
+<div id="shade"></div>
+<video id="ent" playsinline preload="auto"></video>
+
+<div id="facade" role="img" aria-label="Oficina de Valefab Solar en Playa del Carmen"></div>
+<section id="intro">
+  <div class="top"><small>VALEFAB SOLAR · PLAYA DEL CARMEN</small></div>
+  <div class="bot"><h1>Entra en Valefab<span>La oficina interactiva</span></h1><p>Paneles solares para su casa. Platique con Johana y conozca su precio en un minuto.</p>
+  <button class="btn btn-y" id="enter" type="button">Entrar</button>
+  <div class="note">🔊 Active el sonido · 🎤 Johana le pedirá permiso para escucharle</div></div>
+</section>
+
+<div id="bottom" hidden>
+  <div id="sub" aria-live="polite"></div>
+  <div id="live" hidden>
+    <div id="chips" hidden></div>
+    <div id="mic"><i></i><span id="micT">Le escucho… hable con confianza</span></div>
+    <form id="tform" autocomplete="off"><input id="tin" type="text" placeholder="…o escríbale aquí" aria-label="Escribir a Johana"><button type="submit">Enviar</button></form>
+    <button class="btn btn-w" id="seeQ" type="button" hidden>Ver mi cotización</button>
+  </div>
+  <div id="endbox" hidden></div>
+</div>
+
+<div id="up" hidden>
+  <h2>📄 Su recibo de CFE</h2>
+  <p>Suba el PDF que le llega por correo o de la app CFE Contigo. También puede ser una foto.</p>
+  <input type="file" id="file" accept="application/pdf,image/*" hidden>
+  <button class="btn btn-y" id="upBtn" type="button">Subir mi recibo</button>
+  <div class="err" id="upErr" hidden></div>
+  <button class="x" id="upX" type="button">Ahora no</button>
+</div>
+
+<div id="quote" hidden>
+  <div id="qsay"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="q-acts" id="qacts"></div>
+</div>
+
+<nav id="nav" hidden><div><button id="homeBtn" type="button" aria-label="Volver al inicio">⌂ Inicio</button></div><div><button id="pauseBtn" type="button" aria-pressed="false">⏸ Pausa</button></div></nav>
+<audio id="aud" preload="auto"></audio>
+<script src="jspdf.umd.min.js"></script>
+<script src="lib/elevenlabs.js"></script>
+<script>
+{
+const AGENT='agent_6701m8r0pvzpe6wsfstwnye6rem0';
+const WA='529842545604';
+const SUN=5.5, PANEL=640, IVA=1.16, VALID=15;
+const KITS={4:51888,6:65008,8:78128,10:96305.6,12:106225.6,14:123076.8,16:132996.8,18:161891.2,20:171811.2,22:181731.2,24:191651.2,26:211230.37,28:225818.56,30:240406.75,32:254994.94,34:269583.13,36:284171.32,38:298759.51,40:313347.69,42:327935.88,44:342524.07,46:357112.26,48:371700.45,50:386288.64};
+const INVS=[3,5,6,8,10,12,15];
+const $=id=>document.getElementById(id);
+const mxn=v=>'$'+Math.round(v).toLocaleString('es-MX');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const aud=$('aud'),V1=$('v1'),IDL=$('idle'),TLK=$('talk');
+let downloads=null, Q=null, conv=null, RUN=0, PAUSED=false, HELD=[], spoke=false, chipT=null;
+
+// ===== Video de Johana =====
+function look(m){ // 'idle' | 'talk' | 'clip'
+  IDL.classList.toggle('on',m!=='clip');
+  TLK.classList.toggle('on',m==='talk');
+  if(m==='talk'){TLK.play().catch(()=>{})} else {TLK.pause()}
+  if(m!=='clip'){V1.classList.remove('on')}
+}
+function sub(who,text){$('sub').innerHTML='<span class="who'+(who==='USTED'?' cli':'')+'">'+who+'</span>'+esc(text);if(who==='JOHANA')$('qsay').innerHTML='<span class="who">JOHANA</span>'+esc(text)}
+function clip(src){
+  const my=RUN;
+  return new Promise(res=>{let d=false;const fin=()=>{if(d||my!==RUN)return;d=true;res()};
+    V1.src=src;V1.muted=false;V1.onended=fin;V1.onerror=fin;
+    V1.play().then(()=>{V1.classList.add('on');IDL.classList.remove('on')}).catch(fin)});
+}
+function micState(s,t){const m=$('mic');m.className=s;$('micT').textContent=t}
+
+// ===== Entrada =====
+$('enter').onclick=async()=>{
+  const ent=$('ent');
+  [IDL,TLK].forEach(v=>{v.muted=true;v.play().then(()=>v.pause()).catch(()=>{})});
+  V1.muted=true;V1.src='clips/j01_saludo.mp4';V1.play().then(()=>V1.pause()).catch(()=>{});
+  const h=new Date().getHours();const cli='clips/'+(h<12?'cli_dias':h<19?'cli_tardes':'cli_noches')+'.mp3';
+  const sal=h<12?'Hola, buenos días.':h<19?'Hola, buenas tardes.':'Hola, buenas noches.';
+  RUN++;const my=RUN;
+  ent.src='video/entrada_w.mp4';ent.volume=.35;ent.play().catch(()=>{});
+  $('intro').style.opacity=0;setTimeout(()=>$('intro').hidden=true,500);
+  ent.classList.add('on');setTimeout(()=>$('facade').hidden=true,800);$('nav').hidden=false;
+  await new Promise(r=>{ent.onended=r;ent.onerror=r});if(my!==RUN)return;
+  $('scene').classList.remove('intro');IDL.currentTime=0;look('idle');IDL.play().catch(()=>{});ent.classList.remove('on');
+  await new Promise(r=>setTimeout(r,700));if(my!==RUN)return;
+  $('bottom').hidden=false;
+  sub('USTED',sal+' Quería saber más información sobre los paneles solares, para mi casa.');
+  await new Promise(r=>{let d=false;const f=()=>{if(d)return;d=true;r()};aud.onended=f;aud.onerror=f;aud.src=cli;aud.play().catch(f)});
+  if(my!==RUN)return;await new Promise(r=>setTimeout(r,300));if(my!==RUN)return;
+  sub('JOHANA','¡Hola! Pase, siéntese, por favor. Soy Johana, de Valefab, aquí en Playa del Carmen. ¿Quiere saber cómo funciona un sistema de paneles solares con CFE, o prefiere que le diga de una vez cuánto le costaría para su casa?');
+  await clip('clips/j01_saludo.mp4');if(my!==RUN)return;
+  look('idle');
+  startConv();
+};
+
+// ===== Conversación en vivo =====
+async function startConv(){
+  const my=RUN;spoke=false;
+  $('endbox').hidden=true;$('live').hidden=false;micState('off','Conectando con Johana…');
+  const tools={
+    mostrar_cotizacion:async({kwh_max,nombre})=>{const r=cotizar({kwhMax:+kwh_max,nombre:nombre||Q?.nombre||'',tarifa:Q?.tarifa||'',pay:Q?.pay||0});return r},
+    pedir_recibo:()=>{showUp();return 'Botón para subir el recibo mostrado en pantalla.'}
+  };
+  const cb={
+    clientTools:tools,
+    overrides:{agent:{firstMessage:''},conversation:{maxDurationSeconds:360}},
+    onConnect:()=>{if(my!==RUN)return;micState('','Le escucho… hable con confianza');armChips()},
+    onModeChange:({mode})=>{if(my!==RUN||PAUSED)return;if(mode==='speaking'){look('talk');micState('talk','Johana está hablando… puede interrumpirla')}else{look('idle');micState('','Le escucho…')}},
+    onMessage:(m)=>{if(my!==RUN)return;const who=(m.role||m.source)==='user'?'USTED':'JOHANA';if(who==='USTED'){spoke=true;hideChips()}if(m.message)sub(who,m.message)},
+    onDisconnect:()=>{if(my!==RUN)return;conv=null;ended()},
+    onError:(e)=>{console.log('conv error',e)}
+  };
+  try{conv=await ElevenLabsClient.Conversation.startSession({agentId:AGENT,...cb})}
+  catch(e){
+    // sin micrófono: conversación por escrito
+    try{cb.overrides.conversation.textOnly=true;conv=await ElevenLabsClient.Conversation.startSession({agentId:AGENT,textOnly:true,...cb});micState('off','Sin micrófono: escríbale a Johana aquí abajo');$('tin').focus()}
+    catch(e2){micState('off','No pude conectar con Johana. Escríbale por WhatsApp.');ended()}
+  }
+}
+function ended(){
+  look('idle');$('live').hidden=true;hideChips();
+  const msg='Hola Johana, vengo de la oficina interactiva de Valefab y quiero información sobre paneles solares.';
+  $('endbox').innerHTML=`<a class="btn btn-g" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">💬 WhatsApp de Johana</a><button class="btn btn-o" id="again" type="button">Hablar otra vez</button>`+(Q?'<button class="btn btn-w" id="seeQ2" type="button">Ver mi cotización</button>':'');
+  $('endbox').hidden=false;$('again').onclick=()=>{RUN++;startConv()};
+  if(Q)$('seeQ2').onclick=openQ;
+}
+function armChips(){clearTimeout(chipT);chipT=setTimeout(()=>{if(spoke||!conv)return;
+  const c=$('chips');c.innerHTML='';
+  [['¿Cuánto me costaría?','¿Cuánto me costaría para mi casa?'],['¿Cómo funciona?','¿Cómo funciona un sistema de paneles con CFE?']].forEach(([l,t])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>say(t);c.appendChild(b)});
+  c.hidden=false},8000)}
+function hideChips(){clearTimeout(chipT);$('chips').hidden=true}
+function say(t){if(!conv)return;spoke=true;hideChips();sub('USTED',t);conv.sendUserMessage(t)}
+$('tform').onsubmit=e=>{e.preventDefault();const t=$('tin').value.trim();if(!t)return;$('tin').value='';say(t)};
+$('tin').oninput=()=>{try{conv?.sendUserActivity()}catch(e){}};
+
+// ===== Pausa e Inicio =====
+function setPause(p){PAUSED=p;const b=$('pauseBtn');b.textContent=p?'▶ Seguir':'⏸ Pausa';b.classList.toggle('paused',p);b.setAttribute('aria-pressed',p)}
+$('pauseBtn').onclick=()=>{
+  if(!PAUSED){HELD=[aud,$('ent'),IDL,TLK,V1].filter(m=>!m.paused&&!m.ended);HELD.forEach(m=>m.pause());
+    try{conv?.setMicMuted(true);conv?.setVolume({volume:0})}catch(e){}micState('off','En pausa');setPause(true)}
+  else{const h=HELD;HELD=[];setPause(false);h.forEach(m=>m.play().catch(()=>{}));
+    try{conv?.setMicMuted(false);conv?.setVolume({volume:1})}catch(e){}if(conv)micState('','Le escucho…')}
+};
+$('homeBtn').onclick=async()=>{RUN++;setPause(false);try{await conv?.endSession()}catch(e){}conv=null;
+  aud.pause();[IDL,TLK,V1].forEach(v=>{v.pause();v.classList.remove('on')});
+  $('quote').classList.remove('on');$('quote').hidden=true;$('up').hidden=true;$('bottom').hidden=true;$('nav').hidden=true;hideChips();
+  const e=$('ent');e.pause();e.classList.remove('on');$('scene').classList.add('intro');
+  const f=$('facade');f.hidden=false;const i=$('intro');i.hidden=false;i.style.opacity=1};
+
+// ===== Recibo (sin IA: se lee el texto del PDF de CFE) =====
+function showUp(){$('upErr').hidden=true;$('upBtn').disabled=false;$('upBtn').textContent='Subir mi recibo';$('up').hidden=false}
+$('upBtn').onclick=()=>$('file').click();
+$('upX').onclick=()=>{$('up').hidden=true;if(conv)conv.sendContextualUpdate('El cliente cerró la ventana del recibo: prefiere decir su consumo de palabra.')};
+const MES={ENE:0,FEB:1,MAR:2,ABR:3,MAY:4,JUN:5,JUL:6,AGO:7,SEP:8,OCT:9,NOV:10,DIC:11};
+function dt(d,m,y){return new Date(2000+ +y,MES[m],+d)}
+async function pdfText(f){
+  const pdfjs=await import('./lib/pdf.min.js');pdfjs.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href;
+  const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;let t='';
+  for(let i=1;i<=Math.min(3,doc.numPages);i++){const c=await(await doc.getPage(i)).getTextContent();t+=' | '+c.items.map(x=>x.str).filter(x=>x.trim()).join(' | ')}
+  return t.replace(/[ \t\r\n]+/g,' ').toUpperCase();
+}
+function parseCFE(raw){
+  const out={};const t=raw.replace(/\s*\|\s*/g,' ');
+  const rows=[...t.matchAll(/DEL\s+(\d{1,2})\s+([A-Z]{3})\s+(\d{2})\s+AL\s+(\d{1,2})\s+([A-Z]{3})\s+(\d{2})\s+([\d,]+)/g)];
+  out.hist=rows.map(r=>({k:+r[7].replace(/,/g,''),d:Math.round((dt(r[4],r[5],r[6])-dt(r[1],r[2],r[3]))/864e5)})).filter(x=>x.k>0&&x.d>20&&x.d<70);
+  const pf=t.match(/PERIODO FACTURADO:?\s*(\d{1,2})\s+([A-Z]{3})\s+(\d{2})\s*-\s*(\d{1,2})\s+([A-Z]{3})\s+(\d{2})/);
+  if(pf)out.days=Math.round((dt(pf[4],pf[5],pf[6])-dt(pf[1],pf[2],pf[3]))/864e5);
+  const tp=t.match(/ENERG[IÍ]A \(KWH\)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)/);if(tp)out.cur=+tp[3].replace(/,/g,'');
+  const tar=t.match(/TARIFA:?\s*([0-9][A-F]?|DAC|PDBT)/);if(tar)out.tarifa=tar[1];
+  const nm=raw.match(/CFE\d{6}[A-Z0-9]{3}[^|]*\|\s*([A-ZÁÉÍÓÚÑ.]+(?:\s+[A-ZÁÉÍÓÚÑ.]+){1,5})\s*\|/);if(nm)out.nombre=nm[1].trim();
+  const im=t.match(/TOTAL A PAGAR:?\s*\$\s*([\d,]+)/);if(im)out.pago=+im[1].replace(/,/g,'');
+  // consumo bimestral equivalente más alto
+  const per=out.hist.map(x=>x.d<45?x.k*60/x.d:x.k);
+  if(out.cur&&out.days>20)per.push(out.days<45?out.cur*60/out.days:out.cur);
+  out.kwhMax=per.length?Math.round(Math.max(...per)):0;
+  return out;
+}
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;$('file').value='';
+  const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+  $('upBtn').disabled=true;$('upBtn').textContent='Leyendo su recibo…';
+  if(!isPdf){$('up').hidden=true;conv?.sendContextualUpdate('El cliente subió una FOTO del recibo, que la página no puede leer sola.');conv?.sendUserMessage('Le subí una foto de mi recibo.');return}
+  try{
+    const d=parseCFE(await pdfText(f));
+    if(!d.kwhMax)throw 0;
+    Q={nombre:d.nombre||'',tarifa:d.tarifa||'',pay:d.pago||0};
+    $('up').hidden=true;
+    conv?.sendContextualUpdate(`El cliente subió su recibo de CFE en PDF y la página lo leyó: titular ${d.nombre||'(no se leyó)'}, tarifa ${d.tarifa||'?'}, consumo bimestral más alto ${d.kwhMax} kWh. Usa mostrar_cotizacion con kwh_max=${d.kwhMax}${d.nombre?` y nombre="${d.nombre}"`:''}.`);
+    conv?.sendUserMessage('Ya le subí mi recibo.');
+  }catch(x){$('upErr').textContent='No pude leer ese archivo. Pruebe con el PDF de CFE, o dígale a Johana su consumo más alto.';$('upErr').hidden=false;$('upBtn').disabled=false;$('upBtn').textContent='Intentar con otro archivo'}
+};
+
+// ===== Cotización =====
+function invTxt(kw){const need=kw*1.2;if(need<=15)return (INVS.find(x=>x>=need)||15)+' kW';return '2 × '+(INVS.find(x=>x>=need/2)||15)+' kW'}
+function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa=''}){
+  if(!(kwhMax>0))return 'Falta el consumo en kWh.';
+  const kw=kwhMax/days/SUN, raw=Math.ceil(kw*1000/PANEL), n=Math.max(4,raw+(raw%2));
+  const now=new Date(), until=new Date(now.getTime()+VALID*864e5);
+  const num='VF-'+now.toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900)+100);
+  Q={n,big:n>50,kwhMax,pay,nombre,tarifa,num,fecha:now.toLocaleDateString('es-MX'),hasta:until.toLocaleDateString('es-MX')};
+  if(!Q.big){Q.kwp=n*PANEL/1000;Q.price=KITS[n];Q.priceIva=Q.price*IVA;Q.inv=invTxt(Q.kwp);Q.prod=Q.kwp*SUN*60;Q.years=pay>0?Q.priceIva/(pay*6):0}
+  render();
+  if(Q.big)return 'Consumo de '+Math.round(kwhMax)+' kWh: más de 50 paneles, cotización a la medida con visita técnica gratuita. Ya se muestra en pantalla.';
+  return `Ya se muestra en pantalla. Sistema: ${n} paneles de 640 W (${Q.kwp.toFixed(2)} kW). Precio total con IVA: ${mxn(Q.priceIva)} pesos (instalación y trámite CFE incluidos).`+(Q.years?` Se paga solo en unos ${Q.years.toFixed(1)} años.`:'');
+}
+function openQ(){$('quote').hidden=false;requestAnimationFrame(()=>$('quote').classList.add('on'))}
+$('seeQ').onclick=()=>{$('seeQ').hidden=true;openQ()};
+function render(){
+  const s=Q, nm=s.nombre?esc(s.nombre):'Cliente';
+  let body;
+  if(s.big){body=`<div class="sec"><h3>SU SISTEMA</h3><p class="sys">Su consumo necesita un sistema de más de 50 paneles: le preparamos una <b>cotización a la medida</b> después de una visita técnica gratuita.</p></div>`}
+  else body=`
+   <div class="sec"><h3>SU SISTEMA</h3><div class="sys"><b>${s.n} paneles Valeon 640 W</b> · ${s.kwp.toFixed(2)} kW<br>Monocristalinos TOPCon de doble cara · inversor ${s.inv}</div>
+    <ul class="inc"><li>Instalación completa y estructura</li><li>Trámite de interconexión con CFE incluido</li><li>Producción estimada: ~${Math.round(s.prod).toLocaleString('es-MX')} kWh por bimestre</li></ul></div>
+   <div class="price"><div><small>Precio total, instalado</small><div class="big">${mxn(s.priceIva)}</div><small>IVA incluido · ${mxn(s.price)} + IVA</small></div><div style="text-align:right"><small>MXN</small></div></div>
+   ${s.pay>0?`<div class="save"><b>Su ahorro:</b> hoy paga unos <b>${mxn(s.pay)}</b> por bimestre (${mxn(s.pay*6)} al año). Con su sistema solar pagaría casi solo el mínimo de CFE. <b>Se paga solo en unos ${s.years<1?'1':s.years.toFixed(1)} años</b>, y los paneles duran 30.
+     <div class="bars"><div class="bar"><span style="width:90px">Hoy</span><i style="width:70%;background:#d64545"></i>${mxn(s.pay)}</div><div class="bar"><span style="width:90px">Con paneles</span><i style="width:6%;background:#1f9d55"></i>casi $0</div></div></div>`:''}
+   <div class="pay"><b>Forma de pago:</b> 70 % de anticipo para iniciar · 30 % al terminar la instalación.<br>¿Prefiere pagar en mensualidades? <b>Tenemos financiamiento</b>: escríbanos o llámenos y le explicamos.</div>`;
+  $('sheet').innerHTML=`
+   <div class="sh-top"><div class="logo">VALE<b>FAB</b><small>SOLAR · PLAYA DEL CARMEN</small></div><div class="meta">Cotización<br><b>${s.num}</b><br>${s.fecha}</div></div>
+   <div class="for">Cotización para<b>${nm}</b></div>
+   <div class="sec"><h3>SU CONSUMO</h3><div class="rows"><div><span>Bimestre más alto</span><b>${Math.round(s.kwhMax).toLocaleString('es-MX')} kWh</b></div><div><span>Tarifa CFE</span><b>${esc(s.tarifa||'—')}</b></div><div><span>Paga por bimestre</span><b>${s.pay>0?mxn(s.pay):'—'}</b></div></div></div>
+   ${body}
+   <div class="valid">Cotización válida ${VALID} días (hasta el ${s.hasta}). Precio confirmado en la visita técnica gratuita.</div>`;
+  
+  const msg=`Hola Johana, soy ${s.nombre||'un cliente'}. Vi mi cotización ${s.num} en la página de Valefab: `+(s.big?`más de 50 paneles (a la medida).`:`${s.n} paneles (${s.kwp.toFixed(2)} kW) por ${mxn(s.priceIva)} con IVA.`)+` Me gustaría agendar la visita gratis y saber del financiamiento.`;
+  $('qacts').innerHTML=`<button class="btn btn-w wide" id="dl" type="button">⬇ Descargar cotización (PDF)</button>
+   <a class="btn btn-g" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">💬 Escribir por WhatsApp</a>
+   <a class="btn btn-g" href="tel:+${WA}">📞 Llamar</a>
+   <button class="btn btn-o wide" id="back" type="button">Volver a la oficina</button>`;
+  $('dl').onclick=pdf;$('back').onclick=()=>{$('quote').classList.remove('on');setTimeout(()=>$('quote').hidden=true,400);$('seeQ').hidden=false};
+  $('quote').hidden=false;requestAnimationFrame(()=>$('quote').classList.add('on'));$('quote').scrollTop=0;
+}
+
+// ===== PDF =====
+
+async function pdf(){
+  const s=Q;const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'letter'});
+  const N=[11,37,69],B=[21,101,192],M=[91,107,128];let y=20;
+  const t=(txt,x,yy,o={})=>{d.setFont('helvetica',o.b?'bold':'normal');d.setFontSize(o.s||11);d.setTextColor(...(o.c||N));d.text(String(txt),x,yy,o.a?{align:o.a}:undefined)};
+  t('VALEFAB',20,y,{b:1,s:22});t('SOLAR · PLAYA DEL CARMEN',20,y+6,{s:8,c:M});
+  t('Cotización',196,y-4,{s:9,c:M,a:'right'});t(s.num,196,y+2,{b:1,s:12,a:'right'});t(s.fecha,196,y+7,{s:9,c:M,a:'right'});
+  d.setDrawColor(...N);d.setLineWidth(.8);d.line(20,y+11,196,y+11);y+=22;
+  t('Cotización para',20,y,{s:9,c:M});t(s.nombre||'Cliente',20,y+7,{b:1,s:16});y+=18;
+  t('SU CONSUMO',20,y,{b:1,s:9,c:B});y+=6;
+  t('Bimestre más alto: '+Math.round(s.kwhMax).toLocaleString('es-MX')+' kWh',20,y);t('Tarifa CFE: '+(s.tarifa||'—'),100,y);t('Paga: '+(s.pay>0?mxn(s.pay)+'/bim.':'—'),150,y);y+=12;
+  t('SU SISTEMA',20,y,{b:1,s:9,c:B});y+=7;
+  if(s.big){d.setFontSize(11);d.text(d.splitTextToSize('Su consumo necesita un sistema de más de 50 paneles: le preparamos una cotización a la medida después de una visita técnica gratuita.',176),20,y);y+=16}
+  else{
+    t(s.n+' paneles Valeon 640 W · '+s.kwp.toFixed(2)+' kW',20,y,{b:1,s:13});y+=6;
+    t('Monocristalinos TOPCon de doble cara · inversor '+s.inv,20,y);y+=6;
+    ['Instalación completa y estructura','Trámite de interconexión con CFE incluido','Producción estimada: ~'+Math.round(s.prod).toLocaleString('es-MX')+' kWh por bimestre'].forEach(l=>{t('•  '+l,22,y);y+=5.5});y+=4;
+    d.setFillColor(...N);d.roundedRect(20,y,176,24,3,3,'F');
+    t('Precio total, instalado',26,y+7,{s:9,c:[220,228,240]});t(mxn(s.priceIva)+' MXN',26,y+17,{b:1,s:20,c:[255,255,255]});t('IVA incluido · '+mxn(s.price)+' + IVA',190,y+17,{s:9,c:[220,228,240],a:'right'});y+=32;
+    if(s.pay>0){d.setFillColor(233,247,239);d.roundedRect(20,y,176,18,3,3,'F');d.setFontSize(10);d.setTextColor(20,83,45);d.setFont('helvetica','normal');
+      d.text(d.splitTextToSize('Su ahorro: hoy paga unos '+mxn(s.pay)+' por bimestre ('+mxn(s.pay*6)+' al año). Con su sistema solar pagaría casi solo el mínimo de CFE. Se paga solo en unos '+(s.years<1?'1':s.years.toFixed(1))+' años; los paneles duran 30.',168),24,y+6);y+=24}
+    t('FORMA DE PAGO',20,y,{b:1,s:9,c:B});y+=6;
+    t('70 % de anticipo para iniciar · 30 % al terminar la instalación.',20,y);y+=5.5;
+    t('¿Prefiere mensualidades? Tenemos financiamiento: pregúntenos.',20,y);y+=10;
+  }
+  t('Cotización válida '+VALID+' días (hasta el '+s.hasta+'). Precio confirmado en la visita técnica gratuita.',20,y,{s:9,c:M});y+=10;
+  t('Johana · Valefab Solar · WhatsApp +52 984 254 5604',20,y,{b:1,s:11});
+  const name='Cotizacion_Valefab_'+s.num+'.pdf';
+  try{
+    if(downloads){await downloads.save({filename:name,data:d.output('blob')});return}
+  }catch(e){}
+  try{d.save(name)}catch(e){}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('quote').hidden)$('back')?.click()});
+}
+</script>
+</body>
+</html>
