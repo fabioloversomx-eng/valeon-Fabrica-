@@ -284,7 +284,8 @@ function parseCFE(raw){
   const tp=t.match(/ENERG[IÍ]A \(KWH\)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)/);if(tp)out.cur=+tp[3].replace(/,/g,'');
   const tar=t.match(/TARIFA:?\s*([0-9][A-F]?|DAC|PDBT)/);if(tar)out.tarifa=tar[1];
   const nm=raw.match(/CFE\d{6}[A-Z0-9]{3}[^|]*\|\s*([A-ZÁÉÍÓÚÑ.]+(?:\s+[A-ZÁÉÍÓÚÑ.]+){1,5})\s*\|/);if(nm)out.nombre=nm[1].trim();
-  const im=t.match(/TOTAL A PAGAR:?\s*\$\s*([\d,]+)/);if(im)out.pago=+im[1].replace(/,/g,'');
+  const fp=t.match(/FAC\.? DEL PERIODO\s+\$?\s*([\d,]+(?:\.\d+)?)/);const im=t.match(/TOTAL A PAGAR:?\s*\$\s*([\d,]+)/);
+  let pg=fp?+fp[1].replace(/,/g,''):(im?+im[1].replace(/,/g,''):0);if(pg&&out.days>20&&out.days<45)pg=pg*60/out.days;out.pago=Math.round(pg); // pago por bimestre, sin depósito ni adeudo
   // consumo bimestral equivalente más alto
   const per=out.hist.map(x=>x.d<45?x.k*60/x.d:x.k);
   if(out.cur&&out.days>20)per.push(out.days<45?out.cur*60/out.days:out.cur);
