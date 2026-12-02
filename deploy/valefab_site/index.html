@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Valefab Solar · La oficina interactiva</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b2545;--blue:#1565c0;--y:#ffd400;--g:#1f9d55;--mute:#5b6b80;--line:#e3e8ef}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#06101f;font:16px/1.5 Inter,system-ui,sans-serif;color:#fff}
+#scene{position:fixed;inset:0;background:#06101f url(oficina.jpg) 50% 40%/cover no-repeat;transition:filter .8s ease,transform 1.2s ease}
+#scene.intro{opacity:0}
+#scene{transition:opacity .9s ease,filter .8s ease}
+#facade{position:fixed;inset:0;z-index:9;background:#06101f url(fachada.jpg) 50% 60%/cover no-repeat;transform-origin:50% 66%;transition:transform 1.6s cubic-bezier(.5,0,.2,1),opacity .7s ease 1.1s}
+#facade.go{transform:scale(4.2);opacity:0}
+#facade::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,16,31,.45) 0%,rgba(6,16,31,0) 18%,rgba(6,16,31,0) 52%,rgba(6,16,31,.82) 100%)}
+#shade{position:fixed;left:0;right:0;bottom:0;height:55vh;background:linear-gradient(180deg,rgba(6,16,31,0),rgba(6,16,31,.85) 65%,rgba(6,16,31,.95));pointer-events:none}
+/* intro */
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:max(28px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom));z-index:10;transition:opacity .5s;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+#intro .top{margin-top:2vh}#intro .bot{display:flex;flex-direction:column;align-items:center}
+#intro small{letter-spacing:.32em;font-weight:600;color:var(--y);font-size:13px}
+#intro h1{font-size:clamp(32px,5.5vw,56px);font-weight:800;line-height:1.05;margin:10px 0 6px;letter-spacing:-.02em}
+#intro h1 span{display:block;font-weight:300;font-size:.55em;letter-spacing:0;margin-top:8px}
+#intro p{opacity:.8;margin:0 0 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border:0;border-radius:12px;font:700 18px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn-y{background:var(--y);color:var(--navy)}
+.btn-w{background:#fff;color:var(--navy)}
+.btn-g{background:var(--g);color:#fff}
+.btn-o{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px)}
+#leadf{grid-column:1/-1;display:grid;gap:8px;background:#f3f7fb;border-radius:14px;padding:14px;margin-top:4px}#leadf b{color:var(--navy)}#leadf input{font:inherit;padding:11px 12px;border:1px solid #c9d5e3;border-radius:10px;width:100%;box-sizing:border-box}#leadf .ok{color:#1f9d55;font-weight:700}#leadf .err{color:#d64545}
+.btn:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+#intro .note{font-size:13px;opacity:.6;margin-top:16px}
+/* bottom */
+#bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:16px 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}
+#sub{max-width:760px;text-align:center;font-size:clamp(17px,2.3vw,21px);line-height:1.45;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#sub .who{display:block;font-size:11px;letter-spacing:.26em;font-weight:700;color:var(--y);margin-bottom:4px}
+#acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:760px}
+#acts .link{background:none;border:0;color:#fff;text-decoration:underline;font:600 15px Inter,sans-serif;cursor:pointer;opacity:.85;padding:8px}
+/* info card */
+#card{position:fixed;z-index:6;right:4vw;top:50%;transform:translateY(-62%);width:min(380px,calc(100% - 32px));background:#fff;color:var(--navy);border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#card .ico{width:64px;height:64px;border-radius:16px;background:#fff7cc;display:grid;place-items:center;font-size:34px;margin-bottom:12px}
+#card h2{margin:0 0 6px;font-size:22px;line-height:1.2}
+#card p{margin:0;color:var(--mute);font-size:15px}
+#card .step{font-size:12px;letter-spacing:.2em;font-weight:700;color:var(--blue);margin-bottom:6px}
+#card label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px;color:var(--navy)}
+#card input,#card select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:10px;padding:0 12px;font:16px Inter,sans-serif;color:var(--navy)}
+#card .hint{font-size:12px;color:var(--mute);margin-top:3px}
+#card .err{color:#b42318;font-size:14px;margin-top:8px}
+#card .btn{width:100%;margin-top:14px}
+#prev{width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:10px}
+@media(max-width:760px){#card{left:16px;right:16px;width:auto;top:16px;transform:none;max-height:calc(100% - 330px);overflow:auto}#scene{background-position:42% 30%}}
+/* quote */
+#quote{position:fixed;inset:0;z-index:20;background:rgba(6,16,31,.92);overflow:auto;padding:24px 12px 40px;opacity:0;transition:opacity .5s}
+#quote.on{opacity:1}
+.sheet{max-width:760px;margin:0 auto;background:#fff;color:var(--navy);border-radius:14px;padding:clamp(18px,4vw,40px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.sh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid var(--navy);padding-bottom:14px}
+.logo{font-weight:800;font-size:26px;letter-spacing:.04em;color:var(--navy)}.logo b{color:var(--blue)}.logo small{display:block;font-size:11px;font-weight:600;letter-spacing:.2em;color:var(--mute)}
+.meta{text-align:right;font-size:13px;color:var(--mute)}.meta b{color:var(--navy);font-size:15px}
+.for{margin:16px 0 4px;font-size:14px;color:var(--mute)}.for b{display:block;font-size:22px;color:var(--navy)}
+.sec{margin-top:18px}.sec h3{margin:0 0 8px;font-size:12px;letter-spacing:.2em;color:var(--blue)}
+.rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rows div{background:#f4f6f9;border-radius:10px;padding:10px 12px}.rows span{display:block;font-size:12px;color:var(--mute)}.rows b{font-size:18px}
+.sys{font-size:17px}.sys b{font-size:20px}
+.inc{margin:6px 0 0;padding-left:20px;color:var(--navy)}.inc li{margin:2px 0}
+.price{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background:var(--navy);color:#fff;border-radius:12px;padding:16px 18px;margin-top:18px}
+.price .big{font-size:clamp(30px,6vw,42px);font-weight:800;line-height:1}.price small{opacity:.8;font-size:13px}
+.save{background:#e9f7ef;color:#14532d;border-radius:12px;padding:14px 16px;margin-top:12px}
+.bars{display:grid;gap:6px;margin-top:10px;font-size:13px}.bar{display:flex;align-items:center;gap:8px}.bar i{display:block;height:14px;border-radius:7px}
+.pay{border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:12px}
+.valid{font-size:12px;color:var(--mute);margin-top:14px}
+.q-acts{max-width:760px;margin:16px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.q-acts .wide{grid-column:1/-1}
+#qsay{max-width:760px;margin:0 auto 14px;text-align:center;color:#fff;font-size:17px}
+#qsay .who{display:block;font-size:11px;letter-spacing:.26em;font-weight:700;color:var(--y)}
+@media(max-width:560px){.rows{grid-template-columns:1fr 1fr}.q-acts{grid-template-columns:1fr}}
+#skip{position:fixed;top:14px;right:14px;z-index:11;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+
+.jv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:1;opacity:0;transition:opacity .35s ease;pointer-events:none;background:transparent}
+.jv.on{opacity:1}
+#ent{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:9;opacity:0;transition:opacity .7s ease;pointer-events:none;background:#06101f}
+#ent.on{opacity:1}
+@media(max-width:760px){.jv{object-position:42% 30%}}
+#shade{z-index:2}
+#nav{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;z-index:30;display:flex;justify-content:space-between;pointer-events:none}
+#nav>div{display:flex;gap:8px}
+#nav button{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(6,16,31,.55);backdrop-filter:blur(8px);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+#nav button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+#nav #pauseBtn.paused{background:var(--y);color:var(--navy);border-color:var(--y)}
+#sub .who.cli{color:#9fd3ff}
+@media(max-width:760px){#card{top:68px}}
+</style>
+</head>
+<body>
+<div id="scene" class="intro" role="img" aria-label="Johana en la oficina de Valefab Solar"></div>
+<video class="jv" id="idle" playsinline muted loop preload="auto"></video><video class="jv" id="v1" playsinline preload="auto"></video><video class="jv" id="v2" playsinline preload="auto"></video>
+<div id="shade"></div>
+<video id="ent" playsinline preload="auto"></video>
+
+<div id="facade" role="img" aria-label="Oficina de Valefab Solar en Playa del Carmen"></div>
+<section id="intro">
+  <div class="top"><small>VALEFAB SOLAR · PLAYA DEL CARMEN</small></div>
+  <div class="bot"><h1>Entra en Valefab<span>La oficina interactiva</span></h1><p>Paneles solares para su casa. Conozca su precio en un minuto.</p>
+  <button class="btn btn-y" id="enter" type="button">Entrar</button>
+  <div class="note">🔊 Active el sonido</div></div>
+</section>
+
+<div id="bottom" hidden>
+  <div id="sub" aria-live="polite"></div>
+  <div id="acts"></div>
+</div>
+<div id="card" hidden></div>
+
+<div id="quote" hidden>
+  <div id="qsay"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="q-acts" id="qacts"></div>
+</div>
+
+<nav id="nav" hidden><div><button id="homeBtn" type="button" aria-label="Volver al inicio">⌂ Inicio</button><button id="backBtn" type="button" aria-label="Volver al menú">‹ Atrás</button></div><div><button id="pauseBtn" type="button" aria-pressed="false">⏸ Pausa</button></div></nav>
+<audio id="aud" preload="auto"></audio>
+<script src="jspdf.umd.min.js"></script>
+<script>
+// ===== Datos =====
+const WA='529842545604';            // WhatsApp de Johana
+const SUN=5.5, PANEL=640, IVA=1.16, VALID=15;
+const KITS={4:51888,6:65008,8:78128,10:96305.6,12:106225.6,14:123076.8,16:132996.8,18:161891.2,20:171811.2,22:181731.2,24:191651.2,26:211230.37,28:225818.56,30:240406.75,32:254994.94,34:269583.13,36:284171.32,38:298759.51,40:313347.69,42:327935.88,44:342524.07,46:357112.26,48:371700.45,50:386288.64};
+const INVS=[3,5,6,8,10,12,15];
+const $=id=>document.getElementById(id);
+const mxn=v=>'$'+Math.round(v).toLocaleString('es-MX');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const aud=$('aud');
+let Q=null; // cotización actual
+
+// ===== Johana habla =====
+const CLIP={saludo:'clips/j01_saludo.mp4',como1:'clips/j02_como1.mp4',como2:'clips/j03_como2.mp4',como3:'clips/j04_como3b.mp4',como4:'clips/j05_como4.mp4',como5:'clips/j06_como5.mp4',foto:'clips/j07_foto.mp4',revisar:'clips/j08_revisar.mp4',cotiz:'clips/j09_cotizacion.mp4',pago:'clips/j10_pago.mp4',error:'clips/j11_error.mp4',algomas:'clips/j12_algomas.mp4'};
+const V1=$('v1'),V2=$('v2');let curV=null,RUN=0,PAUSED=false,HELD=[];
+// Un paso cancelado (Inicio / Atrás) nunca resuelve: el flujo viejo se queda quieto.
+function say(text,clip){
+  $('sub').innerHTML='<span class="who">JOHANA</span>'+esc(text);
+  const my=RUN;
+  return new Promise(res=>{
+    if(!clip||!CLIP[clip]){setTimeout(()=>{if(my===RUN)res()},300);return}
+    const v=curV===V1?V2:V1, o=curV;let done=false;const fin=()=>{if(done||my!==RUN)return;done=true;v.classList.remove('on');res()};
+    v.src=CLIP[clip];v.muted=false;v.onended=fin;v.onerror=fin;
+    v.play().then(()=>{v.classList.add('on');if(o&&o!==v){o.classList.remove('on');o.pause()}}).catch(fin);
+    curV=v;
+  });
+}
+function hush(){[V1,V2].forEach(v=>{v.pause();v.classList.remove('on')})}
+// El cliente pregunta (voz de Fernanda); Johana se queda escuchando
+function ask(text,file){
+  $('sub').innerHTML='<span class="who cli">USTED</span>'+esc(text);
+  const my=RUN;
+  return new Promise(res=>{let done=false;const fin=()=>{if(done||my!==RUN)return;done=true;setTimeout(()=>{if(my===RUN)res()},250)};
+    aud.onended=fin;aud.onerror=fin;aud.src='clips/'+file+'.mp3';aud.play().catch(fin)});
+}
+function cancel(){RUN++;HELD=[];aud.pause();aud.onended=null;[V1,V2].forEach(v=>{v.onended=null;v.pause()});setPause(false)}
+function setPause(p){PAUSED=p;const b=$('pauseBtn');b.textContent=p?'▶ Seguir':'⏸ Pausa';b.classList.toggle('paused',p);b.setAttribute('aria-pressed',p)}
+$('pauseBtn').onclick=()=>{
+  if(!PAUSED){HELD=[aud,$('ent'),$('idle'),V1,V2].filter(m=>!m.paused&&!m.ended);HELD.forEach(m=>m.pause());setPause(true)}
+  else{const h=HELD;HELD=[];setPause(false);h.forEach(m=>m.play().catch(()=>{}))}
+};
+function acts(list){
+  const a=$('acts');a.innerHTML='';
+  list.forEach(([label,fn,cls])=>{const b=document.createElement('button');b.type='button';b.className=cls||'btn btn-y';b.textContent=label;b.onclick=fn;a.appendChild(b)});
+}
+function card(html){const c=$('card');if(!html){c.hidden=true;c.innerHTML='';return}c.innerHTML=html;c.hidden=false}
+
+// ===== Inicio =====
+$('enter').onclick=async()=>{
+  const ent=$('ent');const idl=$('idle');idl.src='clips/j00_escucha.mp4';idl.muted=true;idl.play().then(()=>idl.pause()).catch(()=>{});[V1,V2].forEach(v=>{v.muted=true;v.src=CLIP.saludo;v.play().then(()=>v.pause()).catch(()=>{})});
+  const h=new Date().getHours();aud.src='clips/'+(h<12?'cli_dias':h<19?'cli_tardes':'cli_noches')+'.mp3';
+  const cli=aud.src;aud.removeAttribute('src');
+  cancel();const my=RUN;
+  ent.src='video/entrada_w.mp4';ent.volume=.35;ent.play().catch(()=>{});
+  $('intro').style.opacity=0;setTimeout(()=>$('intro').hidden=true,500);
+  ent.classList.add('on');setTimeout(()=>$('facade').hidden=true,800);$('nav').hidden=false;
+  await new Promise(r=>{ent.onended=r;ent.onerror=r});
+  if(my!==RUN)return;
+  $('scene').classList.remove('intro');idl.currentTime=0;idl.play().catch(()=>{});idl.classList.add('on');ent.classList.remove('on');
+  await new Promise(r=>setTimeout(r,700));if(my!==RUN)return;
+  // ya adentro: ahora habla el cliente
+  $('bottom').hidden=false;acts([]);
+  const h2=new Date().getHours(),sal=h2<12?'Hola, buenos días.':h2<19?'Hola, buenas tardes.':'Hola, buenas noches.';
+  $('sub').innerHTML='<span class="who cli">USTED</span>'+sal+' Quería saber más información sobre los paneles solares, para mi casa.';
+  await new Promise(r=>{let d=false;const f=()=>{if(d)return;d=true;r()};aud.onended=f;aud.onerror=f;aud.src=cli;aud.play().catch(f)});
+  if(my!==RUN)return;await new Promise(r=>setTimeout(r,300));if(my!==RUN)return;
+  await say('¡Hola! Pase, siéntese, por favor. Soy Johana, de Valefab, aquí en Playa del Carmen. ¿Quiere saber cómo funciona un sistema de paneles solares con CFE, o prefiere que le diga de una vez cuánto le costaría para su casa?','saludo');
+  menu();
+};
+function menu(){acts([['¿Cómo funciona?',()=>como(0),'btn btn-o'],['Quiero mi cotización',recibo]])}
+$('backBtn').onclick=()=>{cancel();card(null);$('quote').classList.remove('on');$('quote').hidden=true;
+  $('sub').innerHTML='<span class="who">JOHANA</span>¿Quiere saber cómo funciona, o prefiere su cotización?';
+  if(Q)acts([['¿Cómo funciona?',()=>como(0),'btn btn-o'],['Quiero mi cotización',recibo],['Ver mi cotización',()=>{$('quote').hidden=false;requestAnimationFrame(()=>$('quote').classList.add('on'))},'btn btn-w']]);else menu()};
+$('homeBtn').onclick=()=>{cancel();hush();card(null);$('quote').classList.remove('on');$('quote').hidden=true;$('bottom').hidden=true;$('nav').hidden=true;
+  const e=$('ent');e.pause();e.classList.remove('on');$('idle').pause();$('idle').classList.remove('on');$('scene').classList.add('intro');
+  const f=$('facade');f.classList.remove('go');f.hidden=false;const i=$('intro');i.hidden=false;i.style.opacity=1};
+
+// ===== ¿Cómo funciona? =====
+// Preguntas del cliente (gancho) antes de cada respuesta de Johana
+const PREG=[['A ver… ¿y cómo funciona eso? ¿Cómo es que un panel me da luz?','cli_q1'],['¿Y esa energía la puedo usar así nomás en mi casa? ¿Para el aire, el refri…?','cli_q2'],['Oiga, pero… ¿y en la noche? ¿Me quedo sin luz?','cli_q3'],['Ah, qué bien… ¿y entonces cuánto voy a pagar de luz?','cli_q4'],['Suena muy bien. ¿Y para mi casa… cuánto me saldría?','cli_q5']];
+const COMO=[
+ ['☀️','El sol trabaja para usted','Es muy sencillo. Ponemos en el techo de su casa paneles monocristalinos TOPCon de doble cara, de los más modernos que hay: captan el sol por arriba y también la luz que rebota por abajo. Durante el día el sol les pega y producen energía eléctrica para su casa. Gratis, los 365 días del año, sin cansarse. Y duran: tienen una vida útil de 30 años.','Paneles de doble cara · 365 días · 30 años de vida útil'],
+ ['🧠','Una cajita que hace todo','Los paneles se conectan a una cajita que se llama inversor. Es el cerebro del sistema: toma la energía del sol y la convierte en la misma energía que usa usted hoy, para el aire acondicionado, el refri, la tele, todo. Funciona solito: se prende con el sol y se apaga en la noche, usted no tiene que hacer nada. Y desde su celular puede ver cuánta energía están produciendo sus paneles, en cualquier momento.','El inversor convierte el sol en energía para su casa'],
+ ['🐷','CFE le guarda lo que le sobra','Aquí viene lo mejor. CFE le cambia su medidor por uno especial, que cuenta la energía en los dos sentidos. Durante el día, lo que sus paneles producen de más se va a la red de CFE y se lo guardan, como una alcancía de energía. En la noche, usted usa lo que guardó. Por eso no necesita baterías: CFE es su batería.','Medidor de CFE en los dos sentidos · sin baterías'],
+ ['🧾','Paga casi nada','Al final del bimestre, CFE hace la cuenta: la energía que usted usó, menos la que le dieron sus paneles. Usted solo paga la diferencia. Si su sistema está bien calculado, su recibo baja al mínimo, unos pocos pesos. Y si un bimestre le sobra energía, CFE se la guarda para el siguiente, hasta por un año. Del trámite con CFE no se preocupe: nosotros lo hacemos todo por usted.','Solo paga la diferencia · trámite CFE incluido'],
+];
+async function como(i){
+  cancel();acts([]);
+  await ask(...PREG[i]);
+  if(i>=COMO.length){card(null);await say('Así de fácil. Ahora, ¿le gustaría saber cuánto ahorraría usted? Tómele una foto a su recibo de luz, el de CFE, y en un minuto le digo cuántos paneles necesita su casa y cuánto cuesta, con el trámite de CFE incluido. Sin compromiso.','como5');recibo(true);return}
+  const [ico,t,txt,sum]=COMO[i];
+  card(null);
+  await say(txt,'como'+(i+1));
+  // el botón es la siguiente pregunta del cliente
+  acts([[PREG[i+1][0].replace(/^(A ver… |Oiga, pero… |Ah, qué bien… |Suena muy bien\. )/,'').replace(/^¿y/,'¿Y'),()=>como(i+1)],['Ya entendí: quiero mi cotización',()=>{cancel();card(null);recibo()},'btn btn-o']]);
+}
+
+// ===== Recibo =====
+async function recibo(skipLine){
+  if(skipLine!==true){cancel();card(null);acts([]);await say('Perfecto. Tómele una foto a su recibo de luz de CFE, por delante, donde viene la gráfica de su consumo. En un minuto le digo cuánto le costaría.','foto')}
+  const photo=true;
+  card(`<div class="ico">📷</div><h2>Su recibo de CFE</h2>
+   ${photo?`<p>Suba el recibo digital de CFE (el PDF que le llega por correo o de la app CFE Contigo), o una foto del recibo completo.</p><input type="file" id="file" accept="application/pdf,image/*" hidden><button class="btn btn-y" id="photoBtn" type="button">📄 Subir mi recibo (PDF o foto)</button><img id="prev" hidden alt=""><div class="err" id="err" hidden></div><button class="btn btn-o" style="background:#f4f6f9;color:#0b2545;border:0" id="manBtn" type="button">No tengo el recibo: escribir mis datos</button>`:'<p>Escriba los datos de su recibo.</p>'}
+   <div id="man" ${photo?'hidden':''}>
+    <label for="kwh">Consumo del bimestre más alto (kWh)</label><input id="kwh" type="number" inputmode="numeric" placeholder="Ej. 1500"><div class="hint">En la gráfica de consumo histórico del recibo: el número más alto.</div>
+    <label for="pay">¿Cuánto paga en promedio por bimestre? (MXN)</label><input id="pay" type="number" inputmode="numeric" placeholder="Ej. 3500">
+    <label for="nom">Su nombre (opcional)</label><input id="nom" type="text" autocomplete="name">
+    <button class="btn btn-y" id="calc" type="button">Ver mi cotización</button>
+   </div>`);
+  acts([]);
+  if(photo){$('photoBtn').onclick=()=>$('file').click();$('manBtn').onclick=()=>{$('man').hidden=false;$('manBtn').hidden=true};$('file').onchange=leer}
+  $('calc').onclick=()=>{const k=parseFloat($('kwh').value);if(!(k>0)){$('kwh').focus();return}
+    cotizar({kwhMax:k,pay:parseFloat($('pay').value)||0,nombre:$('nom').value.trim(),tarifa:''})};
+}
+const MES={ENE:0,FEB:1,MAR:2,ABR:3,MAY:4,JUN:5,JUL:6,AGO:7,SEP:8,OCT:9,NOV:10,DIC:11};
+function dt(d,m,y){return new Date(2000+ +y,MES[m],+d)}
+async function pdfText(f){
+  const pdfjs=await import('./lib/pdf.min.js');pdfjs.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href;
+  const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;let t='';
+  for(let i=1;i<=Math.min(3,doc.numPages);i++){const c=await(await doc.getPage(i)).getTextContent();t+=' | '+c.items.map(x=>x.str).filter(x=>x.trim()).join(' | ')}
+  return t.replace(/[ \t\r\n]+/g,' ').toUpperCase();
+}
+function parseCFE(raw){
+  const out={};const t=raw.replace(/\s*\|\s*/g,' ');
+  const rows=[...t.matchAll(/DEL\s+(\d{1,2})\s+([A-Z]{3})\s+(\d{2})\s+AL\s+(\d{1,2})\s+([A-Z]{3})\s+(\d{2})\s+([\d,]+)/g)];
+  out.hist=rows.map(r=>({k:+r[7].replace(/,/g,''),d:Math.round((dt(r[4],r[5],r[6])-dt(r[1],r[2],r[3]))/864e5)})).filter(x=>x.k>0&&x.d>20&&x.d<70);
+  const pf=t.match(/PERIODO FACTURADO:?\s*(\d{1,2})\s+([A-Z]{3})\s+(\d{2})\s*-\s*(\d{1,2})\s+([A-Z]{3})\s+(\d{2})/);
+  if(pf)out.days=Math.round((dt(pf[4],pf[5],pf[6])-dt(pf[1],pf[2],pf[3]))/864e5);
+  const tp=t.match(/ENERG[IÍ]A \(KWH\)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)/);if(tp)out.cur=+tp[3].replace(/,/g,'');
+  const tar=t.match(/TARIFA:?\s*([0-9][A-F]?|DAC|PDBT)/);if(tar)out.tarifa=tar[1];
+  const nm=raw.match(/CFE\d{6}[A-Z0-9]{3}[^|]*\|\s*([A-ZÁÉÍÓÚÑ.]+(?:\s+[A-ZÁÉÍÓÚÑ.]+){1,5})\s*\|/);if(nm)out.nombre=nm[1].trim();
+  const fp=t.match(/FAC\.? DEL PERIODO\s+\$?\s*([\d,]+(?:\.\d+)?)/);const im=t.match(/TOTAL A PAGAR:?\s*\$\s*([\d,]+)/);
+  let pg=fp?+fp[1].replace(/,/g,''):(im?+im[1].replace(/,/g,''):0);if(pg&&out.days>20&&out.days<45)pg=pg*60/out.days;out.pago=Math.round(pg); // pago por bimestre, sin depósito ni adeudo
+  // consumo bimestral equivalente más alto
+  const per=out.hist.map(x=>x.d<45?x.k*60/x.d:x.k);
+  if(out.cur&&out.days>20)per.push(out.days<45?out.cur*60/out.days:out.cur);
+  out.kwhMax=per.length?Math.round(Math.max(...per)):0;
+  return out;
+}
+async function leer(e){
+  const f=e.target.files[0];if(!f)return;$('file').value='';
+  const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+  $('err').hidden=true;
+  if(!isPdf){ // las fotos no se leen solas fuera de claude.ai: datos a mano
+    $('prev').src=URL.createObjectURL(f);$('prev').hidden=false;
+    $('man').hidden=false;$('manBtn').hidden=true;
+    $('err').textContent='Con la foto a la vista, escriba aquí abajo el consumo más alto de la gráfica y lo que paga. Si tiene el PDF de CFE, súbalo y lo leo yo sola.';$('err').hidden=false;$('kwh').focus();return}
+  $('photoBtn').disabled=true;$('photoBtn').textContent='Leyendo su recibo…';
+  say('Déjeme revisar su recibo… un momentito.','revisar');
+  try{
+    const d=parseCFE(await pdfText(f));
+    if(!d.kwhMax)throw 0;
+    cotizar({kwhMax:d.kwhMax,days:60,pay:d.pago||0,nombre:d.nombre||'',tarifa:d.tarifa||''});
+  }catch(x){
+    $('err').textContent='No pude leer bien ese archivo. Intente con el PDF de CFE o escriba sus datos.';$('err').hidden=false;
+    $('man').hidden=false;$('manBtn').hidden=true;$('photoBtn').disabled=false;$('photoBtn').textContent='📄 Intentar con otro archivo';
+    say('Mmm, no pude leer bien su recibo. ¿Me ayuda con otro archivo, o escribiendo sus datos?','error');
+  }
+}
+
+
+// ===== Formulario "Quiero que me contacten" → n8n =====
+const LEAD_URL='https://valefab.app.n8n.cloud/webhook/60231c74-3046-4d96-867b-08410789a820';
+function leadForm(){
+  if($('leadf')){$('leadf').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const f=document.createElement('form');f.id='leadf';
+  f.innerHTML=`<b>Déjenos sus datos y Johana le escribe hoy mismo</b>
+   <input name="nombre" placeholder="Nombre" required value="${esc(Q.nombre||'')}">
+   <input name="telefono" type="tel" placeholder="WhatsApp (10 dígitos)" required inputmode="tel">
+   <input name="email" type="email" placeholder="Correo (opcional)">
+   <button class="btn btn-g" type="submit">Enviar</button><div class="msg"></div>`;
+  $('lead').after(f);$('lead').hidden=true;
+  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const m=f.querySelector('.msg'),b=f.querySelector('button');
+    if((d.telefono||'').replace(/\D/g,'').length<10){m.className='msg err';m.textContent='Escriba su WhatsApp a 10 dígitos.';return}
+    b.disabled=true;b.textContent='Enviando…';
+    const paq=Q.big?'más de 50 paneles (a la medida)':`${Q.n} paneles, ${Q.kwp.toFixed(2)} kW, ${mxn(Q.priceIva)} con IVA`;
+    try{await fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:'Pidió que lo contacten desde valefab.mx',origen:'valefab.mx'})});
+      f.innerHTML='<div class="ok">✅ ¡Listo! Johana le escribe por WhatsApp muy pronto.</div>';
+    }catch(_){b.disabled=false;b.textContent='Enviar';m.className='msg err';m.innerHTML='No se pudo enviar. Escríbanos directo por <a href="https://wa.me/'+WA+'">WhatsApp</a>.'}
+  };
+}
+// ===== Cotización =====
+function invTxt(kw){const need=kw*1.2;if(need<=15)return (INVS.find(x=>x>=need)||15)+' kW';return '2 × '+(INVS.find(x=>x>=need/2)||15)+' kW'}
+async function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa=''}){
+  card(null);acts([]);
+  const kw=kwhMax/days/SUN, raw=Math.ceil(kw*1000/PANEL), n=Math.max(4,raw+(raw%2));
+  const now=new Date(), until=new Date(now.getTime()+VALID*864e5);
+  const num='VF-'+now.toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900)+100);
+  Q={n,big:n>50,kwhMax,pay,nombre,tarifa,num,fecha:now.toLocaleDateString('es-MX'),hasta:until.toLocaleDateString('es-MX')};
+  if(!Q.big){Q.kwp=n*PANEL/1000;Q.price=KITS[n];Q.priceIva=Q.price*IVA;Q.inv=invTxt(Q.kwp);Q.prod=Q.kwp*SUN*60;Q.years=pay>0?Q.priceIva/(pay*6):0}
+  await say('Listo, ya revisé su recibo. Aquí está su cotización.','cotiz');
+  render();say('¿La quiere descargar? Puede pagar con un 70 % de anticipo y el resto al terminar la instalación. Y si prefiere pagar en mensualidades, también tenemos financiamiento: escríbanos o llámenos por WhatsApp y le explicamos todo.','pago');
+}
+function render(){
+  const s=Q, nm=s.nombre?esc(s.nombre):'Cliente';
+  let body;
+  if(s.big){body=`<div class="sec"><h3>SU SISTEMA</h3><p class="sys">Su consumo necesita un sistema de más de 50 paneles: le preparamos una <b>cotización a la medida</b> después de una visita técnica gratuita.</p></div>`}
+  else body=`
+   <div class="sec"><h3>SU SISTEMA</h3><div class="sys"><b>${s.n} paneles Valeon 640 W</b> · ${s.kwp.toFixed(2)} kW<br>Monocristalinos TOPCon de doble cara · inversor ${s.inv}</div>
+    <ul class="inc"><li>Instalación completa y estructura</li><li>Trámite de interconexión con CFE incluido</li><li>Producción estimada: ~${Math.round(s.prod).toLocaleString('es-MX')} kWh por bimestre</li></ul></div>
+   <div class="price"><div><small>Precio total, instalado</small><div class="big">${mxn(s.priceIva)}</div><small>IVA incluido · ${mxn(s.price)} + IVA</small></div><div style="text-align:right"><small>MXN</small></div></div>
+   ${s.pay>0?`<div class="save"><b>Su ahorro:</b> hoy paga unos <b>${mxn(s.pay)}</b> por bimestre (${mxn(s.pay*6)} al año). Con su sistema solar pagaría casi solo el mínimo de CFE. <b>Se paga solo en unos ${s.years<1?'1':s.years.toFixed(1)} años</b>, y los paneles duran 30.
+     <div class="bars"><div class="bar"><span style="width:90px">Hoy</span><i style="width:70%;background:#d64545"></i>${mxn(s.pay)}</div><div class="bar"><span style="width:90px">Con paneles</span><i style="width:6%;background:#1f9d55"></i>casi $0</div></div></div>`:''}
+   <div class="pay"><b>Forma de pago:</b> 70 % de anticipo para iniciar · 30 % al terminar la instalación.<br>¿Prefiere pagar en mensualidades? <b>Tenemos financiamiento</b>: escríbanos o llámenos y le explicamos.</div>`;
+  $('sheet').innerHTML=`
+   <div class="sh-top"><div class="logo">VALE<b>FAB</b><small>SOLAR · PLAYA DEL CARMEN</small></div><div class="meta">Cotización<br><b>${s.num}</b><br>${s.fecha}</div></div>
+   <div class="for">Cotización para<b>${nm}</b></div>
+   <div class="sec"><h3>SU CONSUMO</h3><div class="rows"><div><span>Bimestre más alto</span><b>${Math.round(s.kwhMax).toLocaleString('es-MX')} kWh</b></div><div><span>Tarifa CFE</span><b>${esc(s.tarifa||'—')}</b></div><div><span>Paga por bimestre</span><b>${s.pay>0?mxn(s.pay):'—'}</b></div></div></div>
+   ${body}
+   <div class="valid">Cotización válida ${VALID} días (hasta el ${s.hasta}). Precio confirmado en la visita técnica gratuita.</div>`;
+  $('qsay').innerHTML='<span class="who">JOHANA</span>¿La quiere descargar? Puede pagar con un 70 % de anticipo y el resto al terminar la instalación. Y si prefiere pagar en mensualidades, también tenemos financiamiento: escríbanos o llámenos por WhatsApp y le explicamos todo.';
+  const msg=`Hola Johana, soy ${s.nombre||'un cliente'}. Vi mi cotización ${s.num} en la página de Valefab: `+(s.big?`más de 50 paneles (a la medida).`:`${s.n} paneles (${s.kwp.toFixed(2)} kW) por ${mxn(s.priceIva)} con IVA.`)+` Me gustaría agendar la visita gratis y saber del financiamiento.`;
+  $('qacts').innerHTML=`<button class="btn btn-w wide" id="dl" type="button">⬇ Descargar cotización (PDF)</button>
+   <a class="btn btn-g" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">💬 Escribir por WhatsApp</a>
+   <a class="btn btn-g" href="tel:+${WA}">📞 Llamar</a>
+   <button class="btn btn-w wide" id="lead" type="button">📩 Quiero que me contacten</button>
+   <button class="btn btn-o wide" id="back" type="button">Volver a la oficina</button>`;
+  $('lead').onclick=leadForm;
+  $('dl').onclick=pdf;$('back').onclick=()=>{$('quote').classList.remove('on');setTimeout(()=>$('quote').hidden=true,400);say('¿Le puedo ayudar con algo más?','algomas');acts([['Ver mi cotización',()=>{$('quote').hidden=false;requestAnimationFrame(()=>$('quote').classList.add('on'))}],['¿Cómo funciona?',()=>como(0),'btn btn-o']])};
+  $('quote').hidden=false;requestAnimationFrame(()=>$('quote').classList.add('on'));$('quote').scrollTop=0;
+}
+
+// ===== PDF =====
+let downloads=null;
+async function pdf(){
+  const s=Q;const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'letter'});
+  const N=[11,37,69],B=[21,101,192],M=[91,107,128];let y=20;
+  const t=(txt,x,yy,o={})=>{d.setFont('helvetica',o.b?'bold':'normal');d.setFontSize(o.s||11);d.setTextColor(...(o.c||N));d.text(String(txt),x,yy,o.a?{align:o.a}:undefined)};
+  t('VALEFAB',20,y,{b:1,s:22});t('SOLAR · PLAYA DEL CARMEN',20,y+6,{s:8,c:M});
+  t('Cotización',196,y-4,{s:9,c:M,a:'right'});t(s.num,196,y+2,{b:1,s:12,a:'right'});t(s.fecha,196,y+7,{s:9,c:M,a:'right'});
+  d.setDrawColor(...N);d.setLineWidth(.8);d.line(20,y+11,196,y+11);y+=22;
+  t('Cotización para',20,y,{s:9,c:M});t(s.nombre||'Cliente',20,y+7,{b:1,s:16});y+=18;
+  t('SU CONSUMO',20,y,{b:1,s:9,c:B});y+=6;
+  t('Bimestre más alto: '+Math.round(s.kwhMax).toLocaleString('es-MX')+' kWh',20,y);t('Tarifa CFE: '+(s.tarifa||'—'),100,y);t('Paga: '+(s.pay>0?mxn(s.pay)+'/bim.':'—'),150,y);y+=12;
+  t('SU SISTEMA',20,y,{b:1,s:9,c:B});y+=7;
+  if(s.big){d.setFontSize(11);d.text(d.splitTextToSize('Su consumo necesita un sistema de más de 50 paneles: le preparamos una cotización a la medida después de una visita técnica gratuita.',176),20,y);y+=16}
+  else{
+    t(s.n+' paneles Valeon 640 W · '+s.kwp.toFixed(2)+' kW',20,y,{b:1,s:13});y+=6;
+    t('Monocristalinos TOPCon de doble cara · inversor '+s.inv,20,y);y+=6;
+    ['Instalación completa y estructura','Trámite de interconexión con CFE incluido','Producción estimada: ~'+Math.round(s.prod).toLocaleString('es-MX')+' kWh por bimestre'].forEach(l=>{t('•  '+l,22,y);y+=5.5});y+=4;
+    d.setFillColor(...N);d.roundedRect(20,y,176,24,3,3,'F');
+    t('Precio total, instalado',26,y+7,{s:9,c:[220,228,240]});t(mxn(s.priceIva)+' MXN',26,y+17,{b:1,s:20,c:[255,255,255]});t('IVA incluido · '+mxn(s.price)+' + IVA',190,y+17,{s:9,c:[220,228,240],a:'right'});y+=32;
+    if(s.pay>0){d.setFillColor(233,247,239);d.roundedRect(20,y,176,18,3,3,'F');d.setFontSize(10);d.setTextColor(20,83,45);d.setFont('helvetica','normal');
+      d.text(d.splitTextToSize('Su ahorro: hoy paga unos '+mxn(s.pay)+' por bimestre ('+mxn(s.pay*6)+' al año). Con su sistema solar pagaría casi solo el mínimo de CFE. Se paga solo en unos '+(s.years<1?'1':s.years.toFixed(1))+' años; los paneles duran 30.',168),24,y+6);y+=24}
+    t('FORMA DE PAGO',20,y,{b:1,s:9,c:B});y+=6;
+    t('70 % de anticipo para iniciar · 30 % al terminar la instalación.',20,y);y+=5.5;
+    t('¿Prefiere mensualidades? Tenemos financiamiento: pregúntenos.',20,y);y+=10;
+  }
+  t('Cotización válida '+VALID+' días (hasta el '+s.hasta+'). Precio confirmado en la visita técnica gratuita.',20,y,{s:9,c:M});y+=10;
+  t('Johana · Valefab Solar · WhatsApp +52 984 254 5604',20,y,{b:1,s:11});
+  const name='Cotizacion_Valefab_'+s.num+'.pdf';
+  try{
+    if(downloads){await downloads.save({filename:name,data:d.output('blob')});return}
+  }catch(e){}
+  try{d.save(name)}catch(e){}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('quote').hidden)$('back')?.click()});
+</script>
+</body>
+</html>
