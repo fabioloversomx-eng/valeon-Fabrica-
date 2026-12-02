@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PGVCVM5X"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Valefab Solar · La oficina interactiva</title>
@@ -296,6 +302,7 @@ function leadForm(){
     if((d.telefono||'').replace(/\D/g,'').length<10){m.className='msg err';m.textContent='Escriba su WhatsApp a 10 dígitos.';return}
     b.disabled=true;b.textContent='Enviando…';
     const paq=Q.big?'más de 50 paneles (a la medida)':`${Q.n} paneles, ${Q.kwp.toFixed(2)} kW, ${mxn(Q.priceIva)} con IVA`;
+    try{gtag('event','generate_lead',{origen:'valefab.mx'});}catch(e){}
     try{await fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:'Pidió que lo contacten desde valefab.mx',origen:'valefab.mx'})});
       f.innerHTML='<div class="ok">✅ ¡Listo! Johana le escribe por WhatsApp muy pronto.</div>';
     }catch(_){b.disabled=false;b.textContent='Enviar';m.className='msg err';m.innerHTML='No se pudo enviar. Escríbanos directo por <a href="https://wa.me/'+WA+'">WhatsApp</a>.'}
