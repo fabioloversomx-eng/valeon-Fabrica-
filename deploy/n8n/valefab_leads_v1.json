@@ -1,0 +1,67 @@
+{
+  "name": "Valefab · Nuevo cliente desde valefab.mx",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "valefab-lead",
+        "responseMode": "onReceived",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Formulario valefab.mx",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "valefab-lead"
+    },
+    {
+      "parameters": {
+        "sendTo": "adminplaya@lotuseurope.net",
+        "subject": "=🟢 Nuevo cliente Valefab: {{ $json.body.nombre || 'sin nombre' }}",
+        "emailType": "text",
+        "message": "=Nuevo cliente desde valefab.mx\n\nNombre: {{ $json.body.nombre || '-' }}\nTeléfono / WhatsApp: {{ $json.body.telefono || '-' }}\nEmail: {{ $json.body.email || '-' }}\nRecibo CFE (importe): {{ $json.body.importe || '-' }}\nConsumo kWh: {{ $json.body.kwh || '-' }}\nPaquete sugerido: {{ $json.body.paquete || '-' }}\nMensaje: {{ $json.body.mensaje || '-' }}\n\nEscribirle por WhatsApp: https://wa.me/{{ ($json.body.telefono || '').replace(/\\D/g,'').length === 10 ? '52' + ($json.body.telefono || '').replace(/\\D/g,'') : ($json.body.telefono || '').replace(/\\D/g,'') }}\n\nRecibido: {{ $now.setZone('America/Cancun').toFormat('dd/MM/yyyy HH:mm') }}\n\n— Asistente Valefab (n8n)",
+        "options": {
+          "ccList": "fabioloversomx@gmail.com",
+          "appendAttribution": false
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Aviso a Johana",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Formulario valefab.mx').item.json.body.email }}",
+        "subject": "Valefab Solar · Recibimos tu solicitud ☀️",
+        "emailType": "text",
+        "message": "=Hola {{ $('Formulario valefab.mx').item.json.body.nombre || '' }},\n\n¡Gracias por contactar a Valefab Solar!\n\nRecibimos tus datos y Johana, de nuestra oficina en Playa del Carmen, te va a escribir por WhatsApp hoy mismo (o mañana temprano si nos escribiste de noche) para revisar tu recibo de CFE y confirmar el paquete que más te conviene.\n\nMientras tanto, puedes volver a ver tu cotización cuando quieras en https://valefab.mx\n\nTrabajamos en Quintana Roo y Yucatán. Instalación en 2 a 4 semanas.\n\nUn saludo,\nValefab Solar & Storage\nPlaya del Carmen, Q. Roo",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Respuesta al cliente",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [520, 0],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Formulario valefab.mx": {
+      "main": [[{ "node": "Aviso a Johana", "type": "main", "index": 0 }]]
+    },
+    "Aviso a Johana": {
+      "main": [[{ "node": "Respuesta al cliente", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Cancun"
+  }
+}
