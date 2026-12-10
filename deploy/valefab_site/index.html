@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
+<head><meta charset="utf-8">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PGVCVM5X"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>
-<meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Paneles solares en Playa del Carmen y Cancún | Valefab Solar</title>
 <meta name="description" content="Paneles solares para su casa en Playa del Carmen, Cancún y Tulum. Suba su recibo de CFE y vea su precio en 1 minuto: desde $60,190 con IVA, instalación y trámite CFE incluidos. Garantía 30 años.">
 <link rel="canonical" href="https://valefab.mx/">
+<link rel="alternate" hreflang="es-MX" href="https://valefab.mx/">
+<link rel="alternate" hreflang="en" href="https://valefab.mx/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://valefab.mx/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Valefab Solar · Paneles solares en Playa del Carmen">
 <meta property="og:description" content="Suba su recibo de CFE y vea su precio en 1 minuto. Desde $60,190 con IVA, instalación incluida.">
@@ -33,6 +36,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06101f;font:16px/1.5 
 #shade{position:fixed;left:0;right:0;bottom:0;height:55vh;background:linear-gradient(180deg,rgba(6,16,31,0),rgba(6,16,31,.85) 65%,rgba(6,16,31,.95));pointer-events:none}
 /* intro */
 #intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:max(28px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom));z-index:10;transition:opacity .5s;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+#tienda{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;z-index:12;width:230px;background:#fff;color:#0b2545;border-radius:16px;overflow:hidden;text-decoration:none;text-shadow:none;font-family:Inter,sans-serif;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .2s}#tienda:hover{transform:translateY(-2px)}#tienda .th{background:#ffd400;padding:8px 12px;font-weight:800;font-size:15px}#tienda .ts{position:relative;height:150px;background:#fff}#tienda .ts figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .6s}#tienda .ts figure.on{opacity:1}#tienda .ts img{width:100%;height:120px;object-fit:contain;padding:8px 8px 0;box-sizing:border-box}#tienda .ts figcaption{font-size:12px;font-weight:600;padding:2px 12px;display:flex;justify-content:space-between}#tienda .ts figcaption b{color:#1565C0}#tienda .tf{background:#1E88E5;color:#fff;font-size:12px;font-weight:600;padding:7px 12px;display:flex;justify-content:space-between}@media(max-width:700px){#tienda{width:128px;border-radius:12px}#tienda .th{font-size:12px;padding:6px 9px}#tienda .ts{height:96px}#tienda .ts img{height:74px;padding:6px 6px 0}#tienda .ts figcaption{font-size:10px;padding:1px 8px}#tienda .ts figcaption b{display:none}#tienda .tf{font-size:10px;padding:5px 9px}#tienda .tf span{display:none}#intro .top small{display:none}}
 #intro .top{margin-top:2vh}#intro .bot{display:flex;flex-direction:column;align-items:center}
 #intro small{letter-spacing:.32em;font-weight:600;color:var(--y);font-size:13px}
 #intro h1{font-size:clamp(32px,5.5vw,56px);font-weight:800;line-height:1.05;margin:10px 0 6px;letter-spacing:-.02em}
@@ -103,6 +107,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06101f;font:16px/1.5 
 #nav button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 #nav #pauseBtn.paused{background:var(--y);color:var(--navy);border-color:var(--y)}
 #sub .who.cli{color:#9fd3ff}
+#lang{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:13;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(6,16,31,.55);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(8px);color:#fff;font:700 14px Inter,sans-serif;text-decoration:none;text-shadow:none}
+#lang:hover{background:rgba(6,16,31,.8)}#lang:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 @media(max-width:760px){#card{top:68px}}
 </style>
 </head>
@@ -114,10 +120,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06101f;font:16px/1.5 
 
 <div id="facade" role="img" aria-label="Oficina de Valefab Solar en Playa del Carmen"></div>
 <section id="intro">
+  <a id="lang" href="?lang=en" hreflang="en" lang="en">🇺🇸 English</a>
   <div class="top"><small>VALEFAB SOLAR · PLAYA DEL CARMEN</small></div>
-  <div class="bot"><h1>Entra en Valefab<span>La oficina interactiva</span></h1><p>Paneles solares para su casa en Playa del Carmen, Cancún y Tulum. Conozca su precio en un minuto.</p>
-  <button class="btn btn-y" id="enter" type="button">Entrar</button>
-  <div class="note">🔊 Active el sonido · <a href="paneles-solares-playa-del-carmen.html" style="color:#ffd400">Precios y preguntas frecuentes</a></div></div>
+  <div class="bot"><h1>Entra en Valefab<span>La oficina interactiva</span></h1><p><b>Viva una experiencia única con video IA interactivo.</b> Paneles solares para su casa en Playa del Carmen, Cancún y Tulum: todo rápido, su precio en 2 minutos.</p>
+  <button class="btn btn-y" id="enter" type="button">▶ Entrar y vivir la experiencia</button>
+<div id="visitas" style="margin-top:8px;font:600 14px Inter,sans-serif;color:#fff;opacity:.9">👥 <b id="vn">492</b> personas ya entraron</div>
+<script>(function(){var k="vf_v",h=!sessionStorage.getItem(k);fetch("/contador.php"+(h?"?hit=1":""),{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){if(d&&d.n){document.getElementById("vn").textContent=Number(d.n).toLocaleString("es-MX");if(h)sessionStorage.setItem(k,"1")}}).catch(function(){})})();</script>
+  <div class="note">🔊 Active el sonido · <a href="paneles-solares-playa-del-carmen.html" style="color:#ffd400">Precios y preguntas frecuentes</a></div><a id="tienda" href="/ecommerce/" aria-label="Tienda en línea Valefab"><div class="th">🛒 Tienda en línea</div><div class="ts"><figure class=on><img src="/ecommerce/wp-content/uploads/2026/12/1731090927sdd140-5-600x600203-1-300x300.jpg" alt="Luces navideñas"><figcaption>Luces navideñas <b>desde $399</b></figcaption></figure><figure><img src="/ecommerce/wp-content/uploads/2026/12/17139011961713901196Lampara-solar-100-leds-LS-100leds_Mesa-de-trabajo-1-copia-300x300.jpg" alt="Lámparas solares"><figcaption>Lámparas solares <b>desde $279</b></figcaption></figure><figure><img src="/ecommerce/wp-content/uploads/2026/12/S03aac3b508e6433eb736f9d180c5002db-300x300.webp" alt="Baterías de litio"><figcaption>Baterías de litio <b>desde $4,499</b></figcaption></figure><figure><img src="/ecommerce/wp-content/uploads/2026/12/img_6adad83e8b3ca6.48785924_0-300x300.webp" alt="Cámaras WiFi"><figcaption>Cámaras WiFi <b>desde $449</b></figcaption></figure><figure><img src="/ecommerce/wp-content/uploads/2026/12/69af0122-e3bc-46b5-974f-3bd0f50d614b-300x300.png" alt="Reflector emergencia"><figcaption>Reflector emergencia <b>desde $599</b></figcaption></figure><figure><img src="/ecommerce/wp-content/uploads/2026/12/17139001591713900159V20BALON201-260x300.jpeg" alt="Ventiladores"><figcaption>Ventiladores <b>desde $449</b></figcaption></figure><figure><img src="/ecommerce/wp-content/uploads/2026/12/S1e90f7ad91fc4fb581bfc6e54e53d807E-300x300.webp" alt="Inversores solares"><figcaption>Inversores solares <b>desde $7,990</b></figcaption></figure><figure><img src="/ecommerce/wp-content/uploads/2026/12/1762964160Agregar20algo20de20texto2032-300x300.png" alt="Alarmas solares"><figcaption>Alarmas solares <b>desde $449</b></figcaption></figure></div><div class="tf"><span>Envío gratis a todo México</span>Ver →</div></a><script>(function(){var f=document.querySelectorAll("#tienda figure"),i=0;setInterval(function(){f[i].classList.remove("on");i=(i+1)%f.length;f[i].classList.add("on")},2500)})();</script></div>
 </section>
 
 <div id="bottom" hidden>
@@ -136,6 +145,33 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06101f;font:16px/1.5 
 <audio id="aud" preload="auto"></audio>
 <script src="jspdf.umd.min.js"></script>
 <script>
+// ===== Idioma (ES por defecto, EN con ?lang=en) =====
+const LANG=(()=>{try{const u=new URLSearchParams(location.search).get('lang');if(u==='en'||u==='es'){try{localStorage.setItem('vf_lang',u)}catch(e){}return u}return localStorage.getItem('vf_lang')==='en'?'en':'es'}catch(e){return 'es'}})();
+const EN=LANG==='en';const tr=(es,en)=>EN?en:es;
+(function(){
+  const a=document.getElementById('lang');
+  if(!EN)return;
+  a.href='?lang=es';a.hreflang='es';a.lang='es';a.textContent='🇲🇽 Español';
+  document.documentElement.lang='en';
+  document.title='Solar panels in Playa del Carmen, Cancún & Tulum | Valefab Solar';
+  const I=document.getElementById('intro');
+  I.querySelector('h1').innerHTML='Step into Valefab<span>The interactive office</span>';
+  I.querySelector('.bot p').innerHTML='<b>A one-of-a-kind experience with interactive AI video.</b> Solar panels for your home in Playa del Carmen, Cancún and Tulum: quick and easy, your price in 2 minutes.';
+  document.getElementById('enter').textContent='▶ Come in and start the experience';
+  const vn=document.getElementById('vn');document.getElementById('visitas').innerHTML='👥 <b id="vn">'+(vn?vn.textContent:'')+'</b> people have already come in';
+  I.querySelector('.note').innerHTML='🔊 Turn your sound on · Johana speaks Spanish, with English subtitles · <a href="solar-panels-playa-del-carmen.html" style="color:#ffd400">Prices &amp; FAQ</a>';
+  const T=document.getElementById('tienda');
+  if(T){T.setAttribute('aria-label','Valefab online store');T.querySelector('.th').textContent='🛒 Online store';
+    const M={'Luces navideñas':'Christmas lights','Lámparas solares':'Solar lamps','Baterías de litio':'Lithium batteries','Cámaras WiFi':'WiFi cameras','Reflector emergencia':'Emergency floodlight','Ventiladores':'Fans','Inversores solares':'Solar inverters','Alarmas solares':'Solar alarms'};
+    T.querySelectorAll('figcaption').forEach(fc=>{const t=fc.firstChild;if(t&&t.nodeType===3){const k=t.textContent.trim();if(M[k])t.textContent=M[k]+' '}const b=fc.querySelector('b');if(b)b.textContent=b.textContent.replace('desde','from')});
+    T.querySelectorAll('figure img').forEach(im=>{if(M[im.alt])im.alt=M[im.alt]});
+    T.querySelector('.tf').innerHTML='<span>Free shipping across Mexico</span>See →'}
+  document.getElementById('scene').setAttribute('aria-label','Johana at the Valefab Solar office');
+  document.getElementById('facade').setAttribute('aria-label','Valefab Solar office in Playa del Carmen');
+  const hb=document.getElementById('homeBtn');hb.textContent='⌂ Home';hb.setAttribute('aria-label','Back to the start');
+  const bb=document.getElementById('backBtn');bb.textContent='‹ Back';bb.setAttribute('aria-label','Back to the menu');
+  document.getElementById('pauseBtn').textContent='⏸ Pause';
+})();
 // ===== Datos =====
 const WA='529842545604';            // WhatsApp de Johana
 const SUN=5.5, PANEL=640, IVA=1.16, VALID=15;
@@ -165,13 +201,14 @@ function say(text,clip){
 function hush(){[V1,V2].forEach(v=>{v.pause();v.classList.remove('on')})}
 // El cliente pregunta (voz de Fernanda); Johana se queda escuchando
 function ask(text,file){
-  $('sub').innerHTML='<span class="who cli">USTED</span>'+esc(text);
+  $('sub').innerHTML='<span class="who cli">'+tr('USTED','YOU')+'</span>'+esc(text);
   const my=RUN;
   return new Promise(res=>{let done=false;const fin=()=>{if(done||my!==RUN)return;done=true;setTimeout(()=>{if(my===RUN)res()},250)};
+    if(EN){setTimeout(fin,Math.max(1800,text.length*55));return}
     aud.onended=fin;aud.onerror=fin;aud.src='clips/'+file+'.mp3';aud.play().catch(fin)});
 }
 function cancel(){RUN++;HELD=[];aud.pause();aud.onended=null;[V1,V2].forEach(v=>{v.onended=null;v.pause()});setPause(false)}
-function setPause(p){PAUSED=p;const b=$('pauseBtn');b.textContent=p?'▶ Seguir':'⏸ Pausa';b.classList.toggle('paused',p);b.setAttribute('aria-pressed',p)}
+function setPause(p){PAUSED=p;const b=$('pauseBtn');b.textContent=p?tr('▶ Seguir','▶ Resume'):tr('⏸ Pausa','⏸ Pause');b.classList.toggle('paused',p);b.setAttribute('aria-pressed',p)}
 $('pauseBtn').onclick=()=>{
   if(!PAUSED){HELD=[aud,$('ent'),$('idle'),V1,V2].filter(m=>!m.paused&&!m.ended);HELD.forEach(m=>m.pause());setPause(true)}
   else{const h=HELD;HELD=[];setPause(false);h.forEach(m=>m.play().catch(()=>{}))}
@@ -197,23 +234,30 @@ $('enter').onclick=async()=>{
   await new Promise(r=>setTimeout(r,700));if(my!==RUN)return;
   // ya adentro: ahora habla el cliente
   $('bottom').hidden=false;acts([]);
-  const h2=new Date().getHours(),sal=h2<12?'Hola, buenos días.':h2<19?'Hola, buenas tardes.':'Hola, buenas noches.';
-  $('sub').innerHTML='<span class="who cli">USTED</span>'+sal+' Quería saber más información sobre los paneles solares, para mi casa.';
-  await new Promise(r=>{let d=false;const f=()=>{if(d)return;d=true;r()};aud.onended=f;aud.onerror=f;aud.src=cli;aud.play().catch(f)});
+  const h2=new Date().getHours(),sal=EN?(h2<12?'Hi, good morning.':h2<19?'Hi, good afternoon.':'Hi, good evening.'):(h2<12?'Hola, buenos días.':h2<19?'Hola, buenas tardes.':'Hola, buenas noches.');
+  $('sub').innerHTML='<span class="who cli">'+tr('USTED','YOU')+'</span>'+sal+tr(' Quería saber más información sobre los paneles solares, para mi casa.',' I would like some information about solar panels for my home.');
+  await new Promise(r=>{let d=false;const f=()=>{if(d)return;d=true;r()};if(EN){setTimeout(f,2800);return}aud.onended=f;aud.onerror=f;aud.src=cli;aud.play().catch(f)});
   if(my!==RUN)return;await new Promise(r=>setTimeout(r,300));if(my!==RUN)return;
-  await say('¡Hola! Pase, siéntese, por favor. Soy Johana, de Valefab, aquí en Playa del Carmen. ¿Quiere saber cómo funciona un sistema de paneles solares con CFE, o prefiere que le diga de una vez cuánto le costaría para su casa?','saludo');
+  await say(tr('¡Hola! Pase, siéntese, por favor. Soy Johana, de Valefab, aquí en Playa del Carmen. ¿Quiere saber cómo funciona un sistema de paneles solares con CFE, o prefiere que le diga de una vez cuánto le costaría para su casa?','Hi! Come in, please have a seat. I\'m Johana, from Valefab, here in Playa del Carmen. Would you like to know how a solar panel system works with CFE, or would you rather I tell you right away how much it would cost for your home?'),'saludo');
   menu();
 };
-function menu(){acts([['¿Cómo funciona?',()=>como(0),'btn btn-o'],['Quiero mi cotización',recibo]])}
+function menu(){acts([[tr('¿Cómo funciona?','How does it work?'),()=>como(0),'btn btn-o'],[tr('Quiero mi cotización','Get my quote'),recibo]])}
 $('backBtn').onclick=()=>{cancel();card(null);$('quote').classList.remove('on');$('quote').hidden=true;
-  $('sub').innerHTML='<span class="who">JOHANA</span>¿Quiere saber cómo funciona, o prefiere su cotización?';
-  if(Q)acts([['¿Cómo funciona?',()=>como(0),'btn btn-o'],['Quiero mi cotización',recibo],['Ver mi cotización',()=>{$('quote').hidden=false;requestAnimationFrame(()=>$('quote').classList.add('on'))},'btn btn-w']]);else menu()};
+  $('sub').innerHTML='<span class="who">JOHANA</span>'+tr('¿Quiere saber cómo funciona, o prefiere su cotización?','Would you like to know how it works, or would you rather see your quote?');
+  if(Q)acts([[tr('¿Cómo funciona?','How does it work?'),()=>como(0),'btn btn-o'],[tr('Quiero mi cotización','Get my quote'),recibo],[tr('Ver mi cotización','See my quote'),()=>{$('quote').hidden=false;requestAnimationFrame(()=>$('quote').classList.add('on'))},'btn btn-w']]);else menu()};
 $('homeBtn').onclick=()=>{cancel();hush();card(null);$('quote').classList.remove('on');$('quote').hidden=true;$('bottom').hidden=true;$('nav').hidden=true;
   const e=$('ent');e.pause();e.classList.remove('on');$('idle').pause();$('idle').classList.remove('on');$('scene').classList.add('intro');
   const f=$('facade');f.classList.remove('go');f.hidden=false;const i=$('intro');i.hidden=false;i.style.opacity=1};
 
 // ===== ¿Cómo funciona? =====
 // Preguntas del cliente (gancho) antes de cada respuesta de Johana
+const PREG_EN=[['Hmm… so how does that work? How does a panel give me electricity?','cli_q1'],['And can I just use that energy in my house? For the AC, the fridge…?','cli_q2'],['Wait… what about at night? Do I lose power?','cli_q3'],['Oh, nice… so how much will I pay for electricity?','cli_q4'],['Sounds great. And for my house… how much would it cost?','cli_q5']];
+const COMO_EN=[
+ ['☀️','The sun works for you','It\'s very simple. We put double-sided monocrystalline TOPCon panels on your roof, some of the most modern there are: they catch the sun from above and also the light that bounces up from below. During the day the sun hits them and they produce electricity for your home. For free, 365 days a year, without ever getting tired. And they last: they have a useful life of 30 years.','Double-sided panels · 365 days · 30-year useful life'],
+ ['🧠','A little box that does it all','The panels connect to a little box called an inverter. It\'s the brain of the system: it takes the energy from the sun and turns it into the same electricity you use today, for the air conditioning, the fridge, the TV, everything. It works on its own: it switches on with the sun and off at night, you don\'t have to do anything. And from your phone you can see how much energy your panels are producing, at any time.','The inverter turns sunlight into power for your home'],
+ ['🐷','CFE keeps what you don\'t use','Here comes the best part. CFE replaces your meter with a special one that counts energy in both directions. During the day, the extra energy your panels produce goes to the CFE grid and they keep it for you, like an energy piggy bank. At night, you use what you saved. That\'s why you don\'t need batteries: CFE is your battery.','Two-way CFE meter · no batteries'],
+ ['🧾','You pay almost nothing','At the end of each two-month billing period, CFE does the math: the energy you used, minus the energy your panels gave. You only pay the difference. If your system is sized right, your bill drops to the minimum, just a few pesos. And if you have energy left over one period, CFE keeps it for the next one, for up to a year. Don\'t worry about the CFE paperwork: we do it all for you.','You only pay the difference · CFE paperwork included'],
+];
 const PREG=[['A ver… ¿y cómo funciona eso? ¿Cómo es que un panel me da luz?','cli_q1'],['¿Y esa energía la puedo usar así nomás en mi casa? ¿Para el aire, el refri…?','cli_q2'],['Oiga, pero… ¿y en la noche? ¿Me quedo sin luz?','cli_q3'],['Ah, qué bien… ¿y entonces cuánto voy a pagar de luz?','cli_q4'],['Suena muy bien. ¿Y para mi casa… cuánto me saldría?','cli_q5']];
 const COMO=[
  ['☀️','El sol trabaja para usted','Es muy sencillo. Ponemos en el techo de su casa paneles monocristalinos TOPCon de doble cara, de los más modernos que hay: captan el sol por arriba y también la luz que rebota por abajo. Durante el día el sol les pega y producen energía eléctrica para su casa. Gratis, los 365 días del año, sin cansarse. Y duran: tienen una vida útil de 30 años.','Paneles de doble cara · 365 días · 30 años de vida útil'],
@@ -221,28 +265,29 @@ const COMO=[
  ['🐷','CFE le guarda lo que le sobra','Aquí viene lo mejor. CFE le cambia su medidor por uno especial, que cuenta la energía en los dos sentidos. Durante el día, lo que sus paneles producen de más se va a la red de CFE y se lo guardan, como una alcancía de energía. En la noche, usted usa lo que guardó. Por eso no necesita baterías: CFE es su batería.','Medidor de CFE en los dos sentidos · sin baterías'],
  ['🧾','Paga casi nada','Al final del bimestre, CFE hace la cuenta: la energía que usted usó, menos la que le dieron sus paneles. Usted solo paga la diferencia. Si su sistema está bien calculado, su recibo baja al mínimo, unos pocos pesos. Y si un bimestre le sobra energía, CFE se la guarda para el siguiente, hasta por un año. Del trámite con CFE no se preocupe: nosotros lo hacemos todo por usted.','Solo paga la diferencia · trámite CFE incluido'],
 ];
+const PQ=EN?PREG_EN:PREG, CM=EN?COMO_EN:COMO;
 async function como(i){
   cancel();acts([]);
-  await ask(...PREG[i]);
-  if(i>=COMO.length){card(null);await say('Así de fácil. Ahora, ¿le gustaría saber cuánto ahorraría usted? Tómele una foto a su recibo de luz, el de CFE, y en un minuto le digo cuántos paneles necesita su casa y cuánto cuesta, con el trámite de CFE incluido. Sin compromiso.','como5');recibo(true);return}
-  const [ico,t,txt,sum]=COMO[i];
+  await ask(...PQ[i]);
+  if(i>=CM.length){card(null);await say(tr('Así de fácil. Ahora, ¿le gustaría saber cuánto ahorraría usted? Tómele una foto a su recibo de luz, el de CFE, y en un minuto le digo cuántos paneles necesita su casa y cuánto cuesta, con el trámite de CFE incluido. Sin compromiso.','It\'s that easy. Now, would you like to know how much you would save? Take a photo of your CFE electricity bill, and in one minute I\'ll tell you how many panels your home needs and how much it costs, with the CFE paperwork included. No commitment.'),'como5');recibo(true);return}
+  const [ico,t,txt,sum]=CM[i];
   card(null);
   await say(txt,'como'+(i+1));
   // el botón es la siguiente pregunta del cliente
-  acts([[PREG[i+1][0].replace(/^(A ver… |Oiga, pero… |Ah, qué bien… |Suena muy bien\. )/,'').replace(/^¿y/,'¿Y'),()=>como(i+1)],['Ya entendí: quiero mi cotización',()=>{cancel();card(null);recibo()},'btn btn-o']]);
+  acts([[PQ[i+1][0].replace(/^(A ver… |Oiga, pero… |Ah, qué bien… |Suena muy bien\. |Hmm… |Wait… |Oh, nice… |Sounds great\. )/,'').replace(/^¿y/,'¿Y').replace(/^what/,'What').replace(/^so /,'So '),()=>como(i+1)],[tr('Ya entendí: quiero mi cotización','Got it: I want my quote'),()=>{cancel();card(null);recibo()},'btn btn-o']]);
 }
 
 // ===== Recibo =====
 async function recibo(skipLine){
-  if(skipLine!==true){cancel();card(null);acts([]);await say('Perfecto. Tómele una foto a su recibo de luz de CFE, por delante, donde viene la gráfica de su consumo. En un minuto le digo cuánto le costaría.','foto')}
+  if(skipLine!==true){cancel();card(null);acts([]);await say(tr('Perfecto. Tómele una foto a su recibo de luz de CFE, por delante, donde viene la gráfica de su consumo. En un minuto le digo cuánto le costaría.','Perfect. Take a photo of the front of your CFE electricity bill, where your consumption chart is. In one minute I\'ll tell you how much it would cost.'),'foto')}
   const photo=true;
-  card(`<div class="ico">📷</div><h2>Su recibo de CFE</h2>
-   ${photo?`<p>Suba el recibo digital de CFE (el PDF que le llega por correo o de la app CFE Contigo), o una foto del recibo completo.</p><input type="file" id="file" accept="application/pdf,image/*" hidden><button class="btn btn-y" id="photoBtn" type="button">📄 Subir mi recibo (PDF o foto)</button><img id="prev" hidden alt=""><div class="err" id="err" hidden></div><button class="btn btn-o" style="background:#f4f6f9;color:#0b2545;border:0" id="manBtn" type="button">No tengo el recibo: escribir mis datos</button>`:'<p>Escriba los datos de su recibo.</p>'}
+  card(`<div class="ico">📷</div><h2>${tr('Su recibo de CFE','Your CFE bill')}</h2>
+   ${photo?`<p>${tr('Suba el recibo digital de CFE (el PDF que le llega por correo o de la app CFE Contigo), o una foto del recibo completo.','Upload your digital CFE bill (the PDF you receive by email or from the CFE Contigo app), or a photo of the whole bill.')}</p><input type="file" id="file" accept="application/pdf,image/*" hidden><button class="btn btn-y" id="photoBtn" type="button">${tr('📄 Subir mi recibo (PDF o foto)','📄 Upload my bill (PDF or photo)')}</button><img id="prev" hidden alt=""><div class="err" id="err" hidden></div><button class="btn btn-o" style="background:#f4f6f9;color:#0b2545;border:0" id="manBtn" type="button">${tr('No tengo el recibo: escribir mis datos','I don\'t have my bill: type my details')}</button>`:'<p>'+tr('Escriba los datos de su recibo.','Type the details from your bill.')+'</p>'}
    <div id="man" ${photo?'hidden':''}>
-    <label for="kwh">Consumo del bimestre más alto (kWh)</label><input id="kwh" type="number" inputmode="numeric" placeholder="Ej. 1500"><div class="hint">En la gráfica de consumo histórico del recibo: el número más alto.</div>
-    <label for="pay">¿Cuánto paga en promedio por bimestre? (MXN)</label><input id="pay" type="number" inputmode="numeric" placeholder="Ej. 3500">
-    <label for="nom">Su nombre (opcional)</label><input id="nom" type="text" autocomplete="name">
-    <button class="btn btn-y" id="calc" type="button">Ver mi cotización</button>
+    <label for="kwh">${tr('Consumo del bimestre más alto (kWh)','Highest two-month consumption (kWh)')}</label><input id="kwh" type="number" inputmode="numeric" placeholder="${tr('Ej. 1500','e.g. 1500')}"><div class="hint">${tr('En la gráfica de consumo histórico del recibo: el número más alto.','On the consumption history chart of your bill: the highest number.')}</div>
+    <label for="pay">${tr('¿Cuánto paga en promedio por bimestre? (MXN)','How much do you pay on average every two months? (MXN)')}</label><input id="pay" type="number" inputmode="numeric" placeholder="${tr('Ej. 3500','e.g. 3500')}">
+    <label for="nom">${tr('Su nombre (opcional)','Your name (optional)')}</label><input id="nom" type="text" autocomplete="name">
+    <button class="btn btn-y" id="calc" type="button">${tr('Ver mi cotización','See my quote')}</button>
    </div>`);
   acts([]);
   if(photo){$('photoBtn').onclick=()=>$('file').click();$('manBtn').onclick=()=>{$('man').hidden=false;$('manBtn').hidden=true};$('file').onchange=leer}
@@ -281,17 +326,17 @@ async function leer(e){
   if(!isPdf){ // las fotos no se leen solas fuera de claude.ai: datos a mano
     $('prev').src=URL.createObjectURL(f);$('prev').hidden=false;
     $('man').hidden=false;$('manBtn').hidden=true;
-    $('err').textContent='Con la foto a la vista, escriba aquí abajo el consumo más alto de la gráfica y lo que paga. Si tiene el PDF de CFE, súbalo y lo leo yo sola.';$('err').hidden=false;$('kwh').focus();return}
-  $('photoBtn').disabled=true;$('photoBtn').textContent='Leyendo su recibo…';
-  say('Déjeme revisar su recibo… un momentito.','revisar');
+    $('err').textContent=tr('Con la foto a la vista, escriba aquí abajo el consumo más alto de la gráfica y lo que paga. Si tiene el PDF de CFE, súbalo y lo leo yo sola.','With the photo in front of you, type below the highest consumption on the chart and what you pay. If you have the CFE PDF, upload it and I\'ll read it myself.');$('err').hidden=false;$('kwh').focus();return}
+  $('photoBtn').disabled=true;$('photoBtn').textContent=tr('Leyendo su recibo…','Reading your bill…');
+  say(tr('Déjeme revisar su recibo… un momentito.','Let me check your bill… just a moment.'),'revisar');
   try{
     const d=parseCFE(await pdfText(f));
     if(!d.kwhMax)throw 0;
     cotizar({kwhMax:d.kwhMax,days:60,pay:d.pago||0,nombre:d.nombre||'',tarifa:d.tarifa||''});
   }catch(x){
-    $('err').textContent='No pude leer bien ese archivo. Intente con el PDF de CFE o escriba sus datos.';$('err').hidden=false;
-    $('man').hidden=false;$('manBtn').hidden=true;$('photoBtn').disabled=false;$('photoBtn').textContent='📄 Intentar con otro archivo';
-    say('Mmm, no pude leer bien su recibo. ¿Me ayuda con otro archivo, o escribiendo sus datos?','error');
+    $('err').textContent=tr('No pude leer bien ese archivo. Intente con el PDF de CFE o escriba sus datos.','I couldn\'t read that file properly. Try the CFE PDF or type your details.');$('err').hidden=false;
+    $('man').hidden=false;$('manBtn').hidden=true;$('photoBtn').disabled=false;$('photoBtn').textContent=tr('📄 Intentar con otro archivo','📄 Try another file');
+    say(tr('Mmm, no pude leer bien su recibo. ¿Me ayuda con otro archivo, o escribiendo sus datos?','Hmm, I couldn\'t read your bill properly. Could you help me with another file, or by typing your details?'),'error');
   }
 }
 
@@ -301,60 +346,62 @@ const LEAD_URL='https://valefab.app.n8n.cloud/webhook/60231c74-3046-4d96-867b-08
 function leadForm(){
   if($('leadf')){$('leadf').scrollIntoView({behavior:'smooth',block:'center'});return}
   const f=document.createElement('form');f.id='leadf';
-  f.innerHTML=`<b>Déjenos sus datos y Johana le escribe hoy mismo</b>
-   <input name="nombre" placeholder="Nombre" required value="${esc(Q.nombre||'')}">
-   <input name="telefono" type="tel" placeholder="WhatsApp (10 dígitos)" required inputmode="tel">
-   <input name="email" type="email" placeholder="Correo (opcional)">
-   <button class="btn btn-g" type="submit">Enviar</button><div class="msg"></div>`;
+  f.innerHTML=`<b>${tr('Déjenos sus datos y Johana le escribe hoy mismo','Leave your details and Johana will message you today')}</b>
+   <input name="nombre" placeholder="${tr('Nombre','Name')}" required value="${esc(Q.nombre||'')}">
+   <input name="telefono" type="tel" placeholder="${tr('WhatsApp (10 dígitos)','WhatsApp number')}" required inputmode="tel">
+   <input name="email" type="email" placeholder="${tr('Correo (opcional)','Email (optional)')}">
+   <button class="btn btn-g" type="submit">${tr('Enviar','Send')}</button><div class="msg"></div>`;
   $('lead').after(f);$('lead').hidden=true;
   f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const m=f.querySelector('.msg'),b=f.querySelector('button');
-    if((d.telefono||'').replace(/\D/g,'').length<10){m.className='msg err';m.textContent='Escriba su WhatsApp a 10 dígitos.';return}
-    b.disabled=true;b.textContent='Enviando…';
+    if((d.telefono||'').replace(/\D/g,'').length<10){m.className='msg err';m.textContent=tr('Escriba su WhatsApp a 10 dígitos.','Please type your WhatsApp number (at least 10 digits).');return}
+    b.disabled=true;b.textContent=tr('Enviando…','Sending…');
     const paq=Q.big?'más de 50 paneles (a la medida)':`${Q.n} paneles, ${Q.kwp.toFixed(2)} kW, ${mxn(Q.priceIva)} con IVA`;
-    try{gtag('event','generate_lead',{origen:'valefab.mx'});}catch(e){}
-    try{await fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:'Pidió que lo contacten desde valefab.mx',origen:'valefab.mx'})});
-      f.innerHTML='<div class="ok">✅ ¡Listo! Johana le escribe por WhatsApp muy pronto.</div>';
-    }catch(_){b.disabled=false;b.textContent='Enviar';m.className='msg err';m.innerHTML='No se pudo enviar. Escríbanos directo por <a href="https://wa.me/'+WA+'">WhatsApp</a>.'}
+    try{gtag('event','generate_lead',{origen:'valefab.mx',idioma:LANG});}catch(e){}
+    try{await fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:'Pidió que lo contacten desde valefab.mx'+(EN?' · CLIENTE EN INGLÉS: escribirle en inglés':''),origen:'valefab.mx'+(EN?' (inglés)':''),idioma:LANG})});
+      f.innerHTML='<div class="ok">'+tr('✅ ¡Listo! Johana le escribe por WhatsApp muy pronto.','✅ Done! Johana will message you on WhatsApp very soon.')+'</div>';
+    }catch(_){b.disabled=false;b.textContent=tr('Enviar','Send');m.className='msg err';m.innerHTML=tr('No se pudo enviar. Escríbanos directo por','It could not be sent. Message us directly on')+' <a href="https://wa.me/'+WA+'">WhatsApp</a>.'}
   };
 }
 // ===== Cotización =====
+const PAGO=tr('¿La quiere descargar? Puede pagar con un 70 % de anticipo y el resto al terminar la instalación. Y si prefiere pagar en mensualidades, también tenemos financiamiento: escríbanos o llámenos por WhatsApp y le explicamos todo.','Would you like to download it? You can pay a 70% deposit and the rest when the installation is finished. And if you prefer monthly payments, we also offer financing: message or call us on WhatsApp and we\'ll explain everything.');
+const LOC=EN?'en-US':'es-MX';
 function invTxt(kw){const need=kw*1.2;if(need<=15)return (INVS.find(x=>x>=need)||15)+' kW';return '2 × '+(INVS.find(x=>x>=need/2)||15)+' kW'}
 async function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa=''}){
   card(null);acts([]);
   const kw=kwhMax/days/SUN, raw=Math.ceil(kw*1000/PANEL), n=Math.max(4,raw+(raw%2));
   const now=new Date(), until=new Date(now.getTime()+VALID*864e5);
   const num='VF-'+now.toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900)+100);
-  Q={n,big:n>50,kwhMax,pay,nombre,tarifa,num,fecha:now.toLocaleDateString('es-MX'),hasta:until.toLocaleDateString('es-MX')};
+  Q={n,big:n>50,kwhMax,pay,nombre,tarifa,num,fecha:now.toLocaleDateString(LOC),hasta:until.toLocaleDateString(LOC)};
   if(!Q.big){Q.kwp=n*PANEL/1000;Q.price=KITS[n];Q.priceIva=Q.price*IVA;Q.inv=invTxt(Q.kwp);Q.prod=Q.kwp*SUN*60;Q.years=pay>0?Q.priceIva/(pay*6):0}
-  await say('Listo, ya revisé su recibo. Aquí está su cotización.','cotiz');
-  render();say('¿La quiere descargar? Puede pagar con un 70 % de anticipo y el resto al terminar la instalación. Y si prefiere pagar en mensualidades, también tenemos financiamiento: escríbanos o llámenos por WhatsApp y le explicamos todo.','pago');
+  await say(tr('Listo, ya revisé su recibo. Aquí está su cotización.','Done, I\'ve checked your bill. Here is your quote.'),'cotiz');
+  render();say(PAGO,'pago');
 }
 function render(){
-  const s=Q, nm=s.nombre?esc(s.nombre):'Cliente';
+  const s=Q, nm=s.nombre?esc(s.nombre):tr('Cliente','Customer');
   let body;
-  if(s.big){body=`<div class="sec"><h3>SU SISTEMA</h3><p class="sys">Su consumo necesita un sistema de más de 50 paneles: le preparamos una <b>cotización a la medida</b> después de una visita técnica gratuita.</p></div>`}
+  if(s.big){body=`<div class="sec"><h3>${tr('SU SISTEMA','YOUR SYSTEM')}</h3><p class="sys">${tr('Su consumo necesita un sistema de más de 50 paneles: le preparamos una <b>cotización a la medida</b> después de una visita técnica gratuita.','Your consumption needs a system of more than 50 panels: we will prepare a <b>custom quote</b> after a free technical visit.')}</p></div>`}
   else body=`
-   <div class="sec"><h3>SU SISTEMA</h3><div class="sys"><b>${s.n} paneles Valeon 640 W</b> · ${s.kwp.toFixed(2)} kW<br>Monocristalinos TOPCon de doble cara · inversor ${s.inv}</div>
-    <ul class="inc"><li>Instalación completa y estructura</li><li>Trámite de interconexión con CFE incluido</li><li>Producción estimada: ~${Math.round(s.prod).toLocaleString('es-MX')} kWh por bimestre</li></ul></div>
-   <div class="price"><div><small>Precio total, instalado</small><div class="big">${mxn(s.priceIva)}</div><small>IVA incluido · ${mxn(s.price)} + IVA</small></div><div style="text-align:right"><small>MXN</small></div></div>
-   ${s.pay>0?`<div class="save"><b>Su ahorro:</b> hoy paga unos <b>${mxn(s.pay)}</b> por bimestre (${mxn(s.pay*6)} al año). Con su sistema solar pagaría casi solo el mínimo de CFE. <b>Se paga solo en unos ${s.years<1?'1':s.years.toFixed(1)} años</b>, y los paneles duran 30.
-     <div class="bars"><div class="bar"><span style="width:90px">Hoy</span><i style="width:70%;background:#d64545"></i>${mxn(s.pay)}</div><div class="bar"><span style="width:90px">Con paneles</span><i style="width:6%;background:#1f9d55"></i>casi $0</div></div></div>`:''}
-   <div class="pay"><b>Forma de pago:</b> 70 % de anticipo para iniciar · 30 % al terminar la instalación.<br>¿Prefiere pagar en mensualidades? <b>Tenemos financiamiento</b>: escríbanos o llámenos y le explicamos.</div>`;
+   <div class="sec"><h3>${tr('SU SISTEMA','YOUR SYSTEM')}</h3><div class="sys"><b>${s.n} ${tr('paneles','panels')} Valeon 640 W</b> · ${s.kwp.toFixed(2)} kW<br>${tr('Monocristalinos TOPCon de doble cara · inversor','Double-sided monocrystalline TOPCon · inverter')} ${s.inv}</div>
+    <ul class="inc"><li>${tr('Instalación completa y estructura','Full installation and mounting structure')}</li><li>${tr('Trámite de interconexión con CFE incluido','CFE interconnection paperwork included')}</li><li>${tr('Producción estimada','Estimated production')}: ~${Math.round(s.prod).toLocaleString('es-MX')} kWh ${tr('por bimestre','every two months')}</li></ul></div>
+   <div class="price"><div><small>${tr('Precio total, instalado','Total price, installed')}</small><div class="big">${mxn(s.priceIva)}</div><small>${tr('IVA incluido','VAT (IVA) included')} · ${mxn(s.price)} + ${tr('IVA','VAT')}</small></div><div style="text-align:right"><small>MXN</small></div></div>
+   ${s.pay>0?(EN?`<div class="save"><b>Your savings:</b> today you pay about <b>${mxn(s.pay)}</b> every two months (${mxn(s.pay*6)} a year). With your solar system you would pay almost only the CFE minimum. <b>It pays for itself in about ${s.years<1?'1':s.years.toFixed(1)} years</b>, and the panels last 30.`:`<div class="save"><b>Su ahorro:</b> hoy paga unos <b>${mxn(s.pay)}</b> por bimestre (${mxn(s.pay*6)} al año). Con su sistema solar pagaría casi solo el mínimo de CFE. <b>Se paga solo en unos ${s.years<1?'1':s.years.toFixed(1)} años</b>, y los paneles duran 30.`)+`
+     <div class="bars"><div class="bar"><span style="width:90px">${tr('Hoy','Today')}</span><i style="width:70%;background:#d64545"></i>${mxn(s.pay)}</div><div class="bar"><span style="width:90px">${tr('Con paneles','With panels')}</span><i style="width:6%;background:#1f9d55"></i>${tr('casi $0','almost $0')}</div></div></div>`:''}
+   <div class="pay">${tr('<b>Forma de pago:</b> 70 % de anticipo para iniciar · 30 % al terminar la instalación.<br>¿Prefiere pagar en mensualidades? <b>Tenemos financiamiento</b>: escríbanos o llámenos y le explicamos.','<b>Payment:</b> 70% deposit to start · 30% when the installation is finished.<br>Prefer monthly payments? <b>We offer financing</b>: message or call us and we\'ll explain.')}</div>`;
   $('sheet').innerHTML=`
-   <div class="sh-top"><div class="logo">VALE<b>FAB</b><small>SOLAR · PLAYA DEL CARMEN</small></div><div class="meta">Cotización<br><b>${s.num}</b><br>${s.fecha}</div></div>
-   <div class="for">Cotización para<b>${nm}</b></div>
-   <div class="sec"><h3>SU CONSUMO</h3><div class="rows"><div><span>Bimestre más alto</span><b>${Math.round(s.kwhMax).toLocaleString('es-MX')} kWh</b></div><div><span>Tarifa CFE</span><b>${esc(s.tarifa||'—')}</b></div><div><span>Paga por bimestre</span><b>${s.pay>0?mxn(s.pay):'—'}</b></div></div></div>
+   <div class="sh-top"><div class="logo">VALE<b>FAB</b><small>SOLAR · PLAYA DEL CARMEN</small></div><div class="meta">${tr('Cotización','Quote')}<br><b>${s.num}</b><br>${s.fecha}</div></div>
+   <div class="for">${tr('Cotización para','Quote for')}<b>${nm}</b></div>
+   <div class="sec"><h3>${tr('SU CONSUMO','YOUR CONSUMPTION')}</h3><div class="rows"><div><span>${tr('Bimestre más alto','Highest two-month period')}</span><b>${Math.round(s.kwhMax).toLocaleString('es-MX')} kWh</b></div><div><span>${tr('Tarifa CFE','CFE rate')}</span><b>${esc(s.tarifa||'—')}</b></div><div><span>${tr('Paga por bimestre','You pay every two months')}</span><b>${s.pay>0?mxn(s.pay):'—'}</b></div></div></div>
    ${body}
-   <div class="valid">Cotización válida ${VALID} días (hasta el ${s.hasta}). Precio confirmado en la visita técnica gratuita.</div>`;
-  $('qsay').innerHTML='<span class="who">JOHANA</span>¿La quiere descargar? Puede pagar con un 70 % de anticipo y el resto al terminar la instalación. Y si prefiere pagar en mensualidades, también tenemos financiamiento: escríbanos o llámenos por WhatsApp y le explicamos todo.';
-  const msg=`Hola Johana, soy ${s.nombre||'un cliente'}. Vi mi cotización ${s.num} en la página de Valefab: `+(s.big?`más de 50 paneles (a la medida).`:`${s.n} paneles (${s.kwp.toFixed(2)} kW) por ${mxn(s.priceIva)} con IVA.`)+` Me gustaría agendar la visita gratis y saber del financiamiento.`;
-  $('qacts').innerHTML=`<button class="btn btn-w wide" id="dl" type="button">⬇ Descargar cotización (PDF)</button>
-   <a class="btn btn-g" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">💬 Escribir por WhatsApp</a>
-   <a class="btn btn-g" href="tel:+${WA}">📞 Llamar</a>
-   <button class="btn btn-w wide" id="lead" type="button">📩 Quiero que me contacten</button>
-   <button class="btn btn-o wide" id="back" type="button">Volver a la oficina</button>`;
+   <div class="valid">${EN?`Quote valid for ${VALID} days (until ${s.hasta}). Price confirmed at the free technical visit.`:`Cotización válida ${VALID} días (hasta el ${s.hasta}). Precio confirmado en la visita técnica gratuita.`}</div>`;
+  $('qsay').innerHTML='<span class="who">JOHANA</span>'+PAGO;
+  const msg=EN?(`Hi Johana, I'm ${s.nombre||'a customer'}. I saw my quote ${s.num} on the Valefab website: `+(s.big?`more than 50 panels (custom).`:`${s.n} panels (${s.kwp.toFixed(2)} kW) for ${mxn(s.priceIva)} including VAT.`)+` I'd like to book the free visit and hear about financing. (I speak English)`):(`Hola Johana, soy ${s.nombre||'un cliente'}. Vi mi cotización ${s.num} en la página de Valefab: `+(s.big?`más de 50 paneles (a la medida).`:`${s.n} paneles (${s.kwp.toFixed(2)} kW) por ${mxn(s.priceIva)} con IVA.`)+` Me gustaría agendar la visita gratis y saber del financiamiento.`);
+  $('qacts').innerHTML=`<button class="btn btn-w wide" id="dl" type="button">${tr('⬇ Descargar cotización (PDF)','⬇ Download quote (PDF)')}</button>
+   <a class="btn btn-g" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${tr('💬 Escribir por WhatsApp','💬 Message on WhatsApp')}</a>
+   <a class="btn btn-g" href="tel:+${WA}">${tr('📞 Llamar','📞 Call')}</a>
+   <button class="btn btn-w wide" id="lead" type="button">${tr('📩 Quiero que me contacten','📩 Please contact me')}</button>
+   <button class="btn btn-o wide" id="back" type="button">${tr('Volver a la oficina','Back to the office')}</button>`;
   $('lead').onclick=leadForm;
-  $('dl').onclick=pdf;$('back').onclick=()=>{$('quote').classList.remove('on');setTimeout(()=>$('quote').hidden=true,400);say('¿Le puedo ayudar con algo más?','algomas');acts([['Ver mi cotización',()=>{$('quote').hidden=false;requestAnimationFrame(()=>$('quote').classList.add('on'))}],['¿Cómo funciona?',()=>como(0),'btn btn-o']])};
+  $('dl').onclick=pdf;$('back').onclick=()=>{$('quote').classList.remove('on');setTimeout(()=>$('quote').hidden=true,400);say(tr('¿Le puedo ayudar con algo más?','Can I help you with anything else?'),'algomas');acts([[tr('Ver mi cotización','See my quote'),()=>{$('quote').hidden=false;requestAnimationFrame(()=>$('quote').classList.add('on'))}],[tr('¿Cómo funciona?','How does it work?'),()=>como(0),'btn btn-o']])};
   $('quote').hidden=false;requestAnimationFrame(()=>$('quote').classList.add('on'));$('quote').scrollTop=0;
 }
 
@@ -365,28 +412,28 @@ async function pdf(){
   const N=[11,37,69],B=[21,101,192],M=[91,107,128];let y=20;
   const t=(txt,x,yy,o={})=>{d.setFont('helvetica',o.b?'bold':'normal');d.setFontSize(o.s||11);d.setTextColor(...(o.c||N));d.text(String(txt),x,yy,o.a?{align:o.a}:undefined)};
   t('VALEFAB',20,y,{b:1,s:22});t('SOLAR · PLAYA DEL CARMEN',20,y+6,{s:8,c:M});
-  t('Cotización',196,y-4,{s:9,c:M,a:'right'});t(s.num,196,y+2,{b:1,s:12,a:'right'});t(s.fecha,196,y+7,{s:9,c:M,a:'right'});
+  t(tr('Cotización','Quote'),196,y-4,{s:9,c:M,a:'right'});t(s.num,196,y+2,{b:1,s:12,a:'right'});t(s.fecha,196,y+7,{s:9,c:M,a:'right'});
   d.setDrawColor(...N);d.setLineWidth(.8);d.line(20,y+11,196,y+11);y+=22;
-  t('Cotización para',20,y,{s:9,c:M});t(s.nombre||'Cliente',20,y+7,{b:1,s:16});y+=18;
-  t('SU CONSUMO',20,y,{b:1,s:9,c:B});y+=6;
-  t('Bimestre más alto: '+Math.round(s.kwhMax).toLocaleString('es-MX')+' kWh',20,y);t('Tarifa CFE: '+(s.tarifa||'—'),100,y);t('Paga: '+(s.pay>0?mxn(s.pay)+'/bim.':'—'),150,y);y+=12;
-  t('SU SISTEMA',20,y,{b:1,s:9,c:B});y+=7;
-  if(s.big){d.setFontSize(11);d.text(d.splitTextToSize('Su consumo necesita un sistema de más de 50 paneles: le preparamos una cotización a la medida después de una visita técnica gratuita.',176),20,y);y+=16}
+  t(tr('Cotización para','Quote for'),20,y,{s:9,c:M});t(s.nombre||tr('Cliente','Customer'),20,y+7,{b:1,s:16});y+=18;
+  t(tr('SU CONSUMO','YOUR CONSUMPTION'),20,y,{b:1,s:9,c:B});y+=6;
+  t(tr('Bimestre más alto: ','Highest 2-month period: ')+Math.round(s.kwhMax).toLocaleString('es-MX')+' kWh',20,y);t(tr('Tarifa CFE: ','CFE rate: ')+(s.tarifa||'—'),100,y);t(tr('Paga: ','You pay: ')+(s.pay>0?mxn(s.pay)+tr('/bim.','/2 mo.'):'—'),150,y);y+=12;
+  t(tr('SU SISTEMA','YOUR SYSTEM'),20,y,{b:1,s:9,c:B});y+=7;
+  if(s.big){d.setFontSize(11);d.text(d.splitTextToSize(tr('Su consumo necesita un sistema de más de 50 paneles: le preparamos una cotización a la medida después de una visita técnica gratuita.','Your consumption needs a system of more than 50 panels: we will prepare a custom quote after a free technical visit.'),176),20,y);y+=16}
   else{
-    t(s.n+' paneles Valeon 640 W · '+s.kwp.toFixed(2)+' kW',20,y,{b:1,s:13});y+=6;
-    t('Monocristalinos TOPCon de doble cara · inversor '+s.inv,20,y);y+=6;
-    ['Instalación completa y estructura','Trámite de interconexión con CFE incluido','Producción estimada: ~'+Math.round(s.prod).toLocaleString('es-MX')+' kWh por bimestre'].forEach(l=>{t('•  '+l,22,y);y+=5.5});y+=4;
+    t(s.n+tr(' paneles',' panels')+' Valeon 640 W · '+s.kwp.toFixed(2)+' kW',20,y,{b:1,s:13});y+=6;
+    t(tr('Monocristalinos TOPCon de doble cara · inversor ','Double-sided monocrystalline TOPCon · inverter ')+s.inv,20,y);y+=6;
+    [tr('Instalación completa y estructura','Full installation and mounting structure'),tr('Trámite de interconexión con CFE incluido','CFE interconnection paperwork included'),tr('Producción estimada: ~','Estimated production: ~')+Math.round(s.prod).toLocaleString('es-MX')+tr(' kWh por bimestre',' kWh every two months')].forEach(l=>{t('•  '+l,22,y);y+=5.5});y+=4;
     d.setFillColor(...N);d.roundedRect(20,y,176,24,3,3,'F');
-    t('Precio total, instalado',26,y+7,{s:9,c:[220,228,240]});t(mxn(s.priceIva)+' MXN',26,y+17,{b:1,s:20,c:[255,255,255]});t('IVA incluido · '+mxn(s.price)+' + IVA',190,y+17,{s:9,c:[220,228,240],a:'right'});y+=32;
+    t(tr('Precio total, instalado','Total price, installed'),26,y+7,{s:9,c:[220,228,240]});t(mxn(s.priceIva)+' MXN',26,y+17,{b:1,s:20,c:[255,255,255]});t(tr('IVA incluido · '+mxn(s.price)+' + IVA','VAT (IVA) included · '+mxn(s.price)+' + VAT'),190,y+17,{s:9,c:[220,228,240],a:'right'});y+=32;
     if(s.pay>0){d.setFillColor(233,247,239);d.roundedRect(20,y,176,18,3,3,'F');d.setFontSize(10);d.setTextColor(20,83,45);d.setFont('helvetica','normal');
-      d.text(d.splitTextToSize('Su ahorro: hoy paga unos '+mxn(s.pay)+' por bimestre ('+mxn(s.pay*6)+' al año). Con su sistema solar pagaría casi solo el mínimo de CFE. Se paga solo en unos '+(s.years<1?'1':s.years.toFixed(1))+' años; los paneles duran 30.',168),24,y+6);y+=24}
-    t('FORMA DE PAGO',20,y,{b:1,s:9,c:B});y+=6;
-    t('70 % de anticipo para iniciar · 30 % al terminar la instalación.',20,y);y+=5.5;
-    t('¿Prefiere mensualidades? Tenemos financiamiento: pregúntenos.',20,y);y+=10;
+      d.text(d.splitTextToSize(EN?('Your savings: today you pay about '+mxn(s.pay)+' every two months ('+mxn(s.pay*6)+' a year). With your solar system you would pay almost only the CFE minimum. It pays for itself in about '+(s.years<1?'1':s.years.toFixed(1))+' years; the panels last 30.'):('Su ahorro: hoy paga unos '+mxn(s.pay)+' por bimestre ('+mxn(s.pay*6)+' al año). Con su sistema solar pagaría casi solo el mínimo de CFE. Se paga solo en unos '+(s.years<1?'1':s.years.toFixed(1))+' años; los paneles duran 30.'),168),24,y+6);y+=24}
+    t(tr('FORMA DE PAGO','PAYMENT'),20,y,{b:1,s:9,c:B});y+=6;
+    t(tr('70 % de anticipo para iniciar · 30 % al terminar la instalación.','70% deposit to start · 30% when the installation is finished.'),20,y);y+=5.5;
+    t(tr('¿Prefiere mensualidades? Tenemos financiamiento: pregúntenos.','Prefer monthly payments? We offer financing: just ask us.'),20,y);y+=10;
   }
-  t('Cotización válida '+VALID+' días (hasta el '+s.hasta+'). Precio confirmado en la visita técnica gratuita.',20,y,{s:9,c:M});y+=10;
+  t(EN?('Quote valid for '+VALID+' days (until '+s.hasta+'). Price confirmed at the free technical visit.'):('Cotización válida '+VALID+' días (hasta el '+s.hasta+'). Precio confirmado en la visita técnica gratuita.'),20,y,{s:9,c:M});y+=10;
   t('Johana · Valefab Solar · WhatsApp +52 984 254 5604',20,y,{b:1,s:11});
-  const name='Cotizacion_Valefab_'+s.num+'.pdf';
+  const name=tr('Cotizacion_Valefab_','Valefab_Quote_')+s.num+'.pdf';
   try{
     if(downloads){await downloads.save({filename:name,data:d.output('blob')});return}
   }catch(e){}
