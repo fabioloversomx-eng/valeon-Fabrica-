@@ -177,6 +177,8 @@ function track(ev){try{gtag('event','vf_'+ev,{idioma:LANG})}catch(e){}
   try{const k='vf_ev_'+ev;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   try{const u='/eventos.php?ev='+ev;if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{keepalive:true})}catch(e){}}
 track('pagina');
+let FUENTE='manual';
+(function(){const t=document.getElementById('tienda');if(t)t.addEventListener('click',()=>track('tienda'))})();
 // ===== Datos =====
 const WA='529842545604';            // WhatsApp de Johana
 const SUN=5.5, PANEL=640, IVA=1.16, VALID=15;
@@ -296,7 +298,7 @@ async function recibo(skipLine){track('cotizar');
    </div>`);
   acts([]);
   if(photo){$('photoBtn').onclick=()=>$('file').click();$('manBtn').onclick=()=>{$('man').hidden=false;$('manBtn').hidden=true};$('file').onchange=leer}
-  $('calc').onclick=()=>{const k=parseFloat($('kwh').value);if(!(k>0)){$('kwh').focus();return}track('datos_manual');
+  $('calc').onclick=()=>{const k=parseFloat($('kwh').value);if(!(k>0)){$('kwh').focus();return}track('datos_manual');FUENTE='manual';
     cotizar({kwhMax:k,pay:parseFloat($('pay').value)||0,nombre:$('nom').value.trim(),tarifa:''})};
 }
 const MES={ENE:0,FEB:1,MAR:2,ABR:3,MAY:4,JUN:5,JUL:6,AGO:7,SEP:8,OCT:9,NOV:10,DIC:11};
@@ -337,7 +339,7 @@ async function leer(e){
   try{
     const d=parseCFE(await pdfText(f));
     if(!d.kwhMax)throw 0;
-    track('recibo_pdf');cotizar({kwhMax:d.kwhMax,days:60,pay:d.pago||0,nombre:d.nombre||'',tarifa:d.tarifa||''});
+    track('recibo_pdf');FUENTE='pdf';cotizar({kwhMax:d.kwhMax,days:60,pay:d.pago||0,nombre:d.nombre||'',tarifa:d.tarifa||''});
   }catch(x){
     $('err').textContent=tr('No pude leer bien ese archivo. Intente con el PDF de CFE o escriba sus datos.','I couldn\'t read that file properly. Try the CFE PDF or type your details.');$('err').hidden=false;
     $('man').hidden=false;$('manBtn').hidden=true;$('photoBtn').disabled=false;$('photoBtn').textContent=tr('📄 Intentar con otro archivo','📄 Try another file');
@@ -378,6 +380,7 @@ async function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa=''}){track('cotiza
   const num='VF-'+now.toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900)+100);
   Q={n,big:n>50,kwhMax,pay,nombre,tarifa,num,fecha:now.toLocaleDateString(LOC),hasta:until.toLocaleDateString(LOC)};
   if(!Q.big){Q.kwp=n*PANEL/1000;Q.price=KITS[n];Q.priceIva=Q.price*IVA;Q.inv=invTxt(Q.kwp);Q.prod=Q.kwp*SUN*60;Q.years=pay>0?Q.priceIva/(pay*6):0}
+  try{const body=JSON.stringify({num:Q.num,idioma:LANG,fuente:FUENTE,kwh:Math.round(kwhMax),pago:Math.round(pay)||null,tarifa:tarifa,paneles:Q.big?null:n,kw:Q.kwp||null,inversor:Q.inv||'',precio:Q.priceIva?Math.round(Q.priceIva):null,anios:Q.years?Math.round(Q.years*10)/10:null,medida:Q.big});if(navigator.sendBeacon)navigator.sendBeacon('/cotizaciones.php',new Blob([body],{type:'text/plain'}));else fetch('/cotizaciones.php',{method:'POST',body,keepalive:true})}catch(e){}
   await say(tr('Listo, ya revisé su recibo. Aquí está su cotización.','Done, I\'ve checked your bill. Here is your quote.'),'cotiz');
   render();say(PAGO,'pago');
 }

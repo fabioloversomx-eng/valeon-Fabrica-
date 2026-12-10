@@ -4,7 +4,7 @@
 // ?stats=K  -> totali e conteggio per giorno (JSON)
 header('Cache-Control: no-store');
 date_default_timezone_set('America/Cancun');
-$EV = ['pagina','entrar','entrar_en','como','cotizar','recibo_pdf','datos_manual','cotizacion','descarga_pdf','whatsapp','llamar','formulario','lead'];
+$EV = ['pagina','entrar','entrar_en','como','cotizar','recibo_pdf','datos_manual','cotizacion','descarga_pdf','whatsapp','llamar','formulario','lead','tienda'];
 $KEY = 'vf7Kq2';
 $file = dirname(__DIR__) . '/vf_eventos.json';
 if (!is_writable(dirname($file))) { $file = __DIR__ . '/.vf_eventos.json'; }

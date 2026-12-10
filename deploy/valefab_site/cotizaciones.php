@@ -1,0 +1,47 @@
+<?php
+// Copia anonima di ogni preventivo fatto nella oficina di valefab.mx (nessun nome né telefono).
+// POST JSON  -> salva una riga
+// ?list=K[&since=YYYY-MM-DDTHH:MM] -> elenco (JSON)
+header('Cache-Control: no-store');
+date_default_timezone_set('America/Cancun');
+$KEY = 'vf7Kq2';
+$file = dirname(__DIR__) . '/vf_cotizaciones.jsonl';
+if (!is_writable(dirname($file))) { $file = __DIR__ . '/.vf_cotizaciones.jsonl'; }
+
+if (isset($_GET['list'])) {
+  header('Content-Type: application/json');
+  if ($_GET['list'] !== $KEY) { http_response_code(403); echo '[]'; exit; }
+  $since = isset($_GET['since']) ? $_GET['since'] : '';
+  $out = [];
+  if (is_file($file)) {
+    foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $l) {
+      $r = json_decode($l, true);
+      if ($r && (!$since || strcmp($r['fecha'], $since) > 0)) $out[] = $r;
+    }
+  }
+  echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(204); exit; }
+$in = json_decode(file_get_contents('php://input'), true);
+if (!is_array($in)) { http_response_code(204); exit; }
+$num = function($v){ return is_numeric($v) ? round($v + 0, 2) : null; };
+$str = function($v, $n){ return substr(preg_replace('/[^A-Za-z0-9 \-\.\/×]/u', '', (string)$v), 0, $n); };
+$r = [
+  'fecha'   => date('Y-m-d\TH:i:s'),
+  'num'     => $str($in['num'] ?? '', 20),
+  'idioma'  => ($in['idioma'] ?? '') === 'en' ? 'en' : 'es',
+  'fuente'  => ($in['fuente'] ?? '') === 'pdf' ? 'pdf' : 'manual',
+  'kwh'     => $num($in['kwh'] ?? null),
+  'pago'    => $num($in['pago'] ?? null),
+  'tarifa'  => $str($in['tarifa'] ?? '', 6),
+  'paneles' => $num($in['paneles'] ?? null),
+  'kw'      => $num($in['kw'] ?? null),
+  'inversor'=> $str($in['inversor'] ?? '', 20),
+  'precio'  => $num($in['precio'] ?? null),
+  'anios'   => $num($in['anios'] ?? null),
+  'medida'  => !empty($in['medida']),
+];
+file_put_contents($file, json_encode($r, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
+http_response_code(204);
