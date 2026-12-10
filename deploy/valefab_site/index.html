@@ -172,6 +172,11 @@ const EN=LANG==='en';const tr=(es,en)=>EN?en:es;
   const bb=document.getElementById('backBtn');bb.textContent='‹ Back';bb.setAttribute('aria-label','Back to the menu');
   document.getElementById('pauseBtn').textContent='⏸ Pause';
 })();
+// ===== Medición anónima de pasos (eventos.php + Analytics) =====
+function track(ev){try{gtag('event','vf_'+ev,{idioma:LANG})}catch(e){}
+  try{const k='vf_ev_'+ev;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+  try{const u='/eventos.php?ev='+ev;if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{keepalive:true})}catch(e){}}
+track('pagina');
 // ===== Datos =====
 const WA='529842545604';            // WhatsApp de Johana
 const SUN=5.5, PANEL=640, IVA=1.16, VALID=15;
@@ -220,7 +225,7 @@ function acts(list){
 function card(html){const c=$('card');if(!html){c.hidden=true;c.innerHTML='';return}c.innerHTML=html;c.hidden=false}
 
 // ===== Inicio =====
-$('enter').onclick=async()=>{
+$('enter').onclick=async()=>{track(EN?'entrar_en':'entrar');
   const ent=$('ent');const idl=$('idle');idl.src='clips/j00_escucha.mp4';idl.muted=true;idl.play().then(()=>idl.pause()).catch(()=>{});[V1,V2].forEach(v=>{v.muted=true;v.src=CLIP.saludo;v.play().then(()=>v.pause()).catch(()=>{})});
   const h=new Date().getHours();aud.src='clips/'+(h<12?'cli_dias':h<19?'cli_tardes':'cli_noches')+'.mp3';
   const cli=aud.src;aud.removeAttribute('src');
@@ -266,7 +271,7 @@ const COMO=[
  ['🧾','Paga casi nada','Al final del bimestre, CFE hace la cuenta: la energía que usted usó, menos la que le dieron sus paneles. Usted solo paga la diferencia. Si su sistema está bien calculado, su recibo baja al mínimo, unos pocos pesos. Y si un bimestre le sobra energía, CFE se la guarda para el siguiente, hasta por un año. Del trámite con CFE no se preocupe: nosotros lo hacemos todo por usted.','Solo paga la diferencia · trámite CFE incluido'],
 ];
 const PQ=EN?PREG_EN:PREG, CM=EN?COMO_EN:COMO;
-async function como(i){
+async function como(i){if(i===0)track('como');
   cancel();acts([]);
   await ask(...PQ[i]);
   if(i>=CM.length){card(null);await say(tr('Así de fácil. Ahora, ¿le gustaría saber cuánto ahorraría usted? Tómele una foto a su recibo de luz, el de CFE, y en un minuto le digo cuántos paneles necesita su casa y cuánto cuesta, con el trámite de CFE incluido. Sin compromiso.','It\'s that easy. Now, would you like to know how much you would save? Take a photo of your CFE electricity bill, and in one minute I\'ll tell you how many panels your home needs and how much it costs, with the CFE paperwork included. No commitment.'),'como5');recibo(true);return}
@@ -278,7 +283,7 @@ async function como(i){
 }
 
 // ===== Recibo =====
-async function recibo(skipLine){
+async function recibo(skipLine){track('cotizar');
   if(skipLine!==true){cancel();card(null);acts([]);await say(tr('Perfecto. Tómele una foto a su recibo de luz de CFE, por delante, donde viene la gráfica de su consumo. En un minuto le digo cuánto le costaría.','Perfect. Take a photo of the front of your CFE electricity bill, where your consumption chart is. In one minute I\'ll tell you how much it would cost.'),'foto')}
   const photo=true;
   card(`<div class="ico">📷</div><h2>${tr('Su recibo de CFE','Your CFE bill')}</h2>
@@ -291,7 +296,7 @@ async function recibo(skipLine){
    </div>`);
   acts([]);
   if(photo){$('photoBtn').onclick=()=>$('file').click();$('manBtn').onclick=()=>{$('man').hidden=false;$('manBtn').hidden=true};$('file').onchange=leer}
-  $('calc').onclick=()=>{const k=parseFloat($('kwh').value);if(!(k>0)){$('kwh').focus();return}
+  $('calc').onclick=()=>{const k=parseFloat($('kwh').value);if(!(k>0)){$('kwh').focus();return}track('datos_manual');
     cotizar({kwhMax:k,pay:parseFloat($('pay').value)||0,nombre:$('nom').value.trim(),tarifa:''})};
 }
 const MES={ENE:0,FEB:1,MAR:2,ABR:3,MAY:4,JUN:5,JUL:6,AGO:7,SEP:8,OCT:9,NOV:10,DIC:11};
@@ -332,7 +337,7 @@ async function leer(e){
   try{
     const d=parseCFE(await pdfText(f));
     if(!d.kwhMax)throw 0;
-    cotizar({kwhMax:d.kwhMax,days:60,pay:d.pago||0,nombre:d.nombre||'',tarifa:d.tarifa||''});
+    track('recibo_pdf');cotizar({kwhMax:d.kwhMax,days:60,pay:d.pago||0,nombre:d.nombre||'',tarifa:d.tarifa||''});
   }catch(x){
     $('err').textContent=tr('No pude leer bien ese archivo. Intente con el PDF de CFE o escriba sus datos.','I couldn\'t read that file properly. Try the CFE PDF or type your details.');$('err').hidden=false;
     $('man').hidden=false;$('manBtn').hidden=true;$('photoBtn').disabled=false;$('photoBtn').textContent=tr('📄 Intentar con otro archivo','📄 Try another file');
@@ -343,7 +348,7 @@ async function leer(e){
 
 // ===== Formulario "Quiero que me contacten" → n8n =====
 const LEAD_URL='https://valefab.app.n8n.cloud/webhook/60231c74-3046-4d96-867b-08410789a820';
-function leadForm(){
+function leadForm(){track('formulario');
   if($('leadf')){$('leadf').scrollIntoView({behavior:'smooth',block:'center'});return}
   const f=document.createElement('form');f.id='leadf';
   f.innerHTML=`<b>${tr('Déjenos sus datos y Johana le escribe hoy mismo','Leave your details and Johana will message you today')}</b>
@@ -358,7 +363,7 @@ function leadForm(){
     const paq=Q.big?'más de 50 paneles (a la medida)':`${Q.n} paneles, ${Q.kwp.toFixed(2)} kW, ${mxn(Q.priceIva)} con IVA`;
     try{gtag('event','generate_lead',{origen:'valefab.mx',idioma:LANG});}catch(e){}
     try{await fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:'Pidió que lo contacten desde valefab.mx'+(EN?' · CLIENTE EN INGLÉS: escribirle en inglés':''),origen:'valefab.mx'+(EN?' (inglés)':''),idioma:LANG})});
-      f.innerHTML='<div class="ok">'+tr('✅ ¡Listo! Johana le escribe por WhatsApp muy pronto.','✅ Done! Johana will message you on WhatsApp very soon.')+'</div>';
+      track('lead');f.innerHTML='<div class="ok">'+tr('✅ ¡Listo! Johana le escribe por WhatsApp muy pronto.','✅ Done! Johana will message you on WhatsApp very soon.')+'</div>';
     }catch(_){b.disabled=false;b.textContent=tr('Enviar','Send');m.className='msg err';m.innerHTML=tr('No se pudo enviar. Escríbanos directo por','It could not be sent. Message us directly on')+' <a href="https://wa.me/'+WA+'">WhatsApp</a>.'}
   };
 }
@@ -366,7 +371,7 @@ function leadForm(){
 const PAGO=tr('¿La quiere descargar? Puede pagar con un 70 % de anticipo y el resto al terminar la instalación. Y si prefiere pagar en mensualidades, también tenemos financiamiento: escríbanos o llámenos por WhatsApp y le explicamos todo.','Would you like to download it? You can pay a 70% deposit and the rest when the installation is finished. And if you prefer monthly payments, we also offer financing: message or call us on WhatsApp and we\'ll explain everything.');
 const LOC=EN?'en-US':'es-MX';
 function invTxt(kw){const need=kw*1.2;if(need<=15)return (INVS.find(x=>x>=need)||15)+' kW';return '2 × '+(INVS.find(x=>x>=need/2)||15)+' kW'}
-async function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa=''}){
+async function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa=''}){track('cotizacion');
   card(null);acts([]);
   const kw=kwhMax/days/SUN, raw=Math.ceil(kw*1000/PANEL), n=Math.max(4,raw+(raw%2));
   const now=new Date(), until=new Date(now.getTime()+VALID*864e5);
@@ -400,14 +405,14 @@ function render(){
    <a class="btn btn-g" href="tel:+${WA}">${tr('📞 Llamar','📞 Call')}</a>
    <button class="btn btn-w wide" id="lead" type="button">${tr('📩 Quiero que me contacten','📩 Please contact me')}</button>
    <button class="btn btn-o wide" id="back" type="button">${tr('Volver a la oficina','Back to the office')}</button>`;
-  $('lead').onclick=leadForm;
+  $('lead').onclick=leadForm;$('qacts').querySelector('a[href^="https://wa.me"]').addEventListener('click',()=>track('whatsapp'));$('qacts').querySelector('a[href^="tel:"]').addEventListener('click',()=>track('llamar'));
   $('dl').onclick=pdf;$('back').onclick=()=>{$('quote').classList.remove('on');setTimeout(()=>$('quote').hidden=true,400);say(tr('¿Le puedo ayudar con algo más?','Can I help you with anything else?'),'algomas');acts([[tr('Ver mi cotización','See my quote'),()=>{$('quote').hidden=false;requestAnimationFrame(()=>$('quote').classList.add('on'))}],[tr('¿Cómo funciona?','How does it work?'),()=>como(0),'btn btn-o']])};
   $('quote').hidden=false;requestAnimationFrame(()=>$('quote').classList.add('on'));$('quote').scrollTop=0;
 }
 
 // ===== PDF =====
 let downloads=null;
-async function pdf(){
+async function pdf(){track('descarga_pdf');
   const s=Q;const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'letter'});
   const N=[11,37,69],B=[21,101,192],M=[91,107,128];let y=20;
   const t=(txt,x,yy,o={})=>{d.setFont('helvetica',o.b?'bold':'normal');d.setFontSize(o.s||11);d.setTextColor(...(o.c||N));d.text(String(txt),x,yy,o.a?{align:o.a}:undefined)};
