@@ -1,5 +1,5 @@
 <?php
-// Copia anonima di ogni preventivo fatto nella oficina di valefab.mx (nessun nome né telefono).
+// Copia di ogni preventivo fatto nella oficina di valefab.mx (con il nome se il cliente lo scrive o se viene dal recibo PDF).
 // POST JSON  -> salva una riga
 // ?list=K[&since=YYYY-MM-DDTHH:MM] -> elenco (JSON)
 header('Cache-Control: no-store');
@@ -31,6 +31,8 @@ $str = function($v, $n){ return substr(preg_replace('/[^A-Za-z0-9 \-\.\/×]/u', 
 $r = [
   'fecha'   => date('Y-m-d\TH:i:s'),
   'num'     => $str($in['num'] ?? '', 20),
+  'nombre'  => substr(trim(preg_replace('/[^\p{L}0-9 .\'-]/u', '', (string)($in['nombre'] ?? ''))), 0, 60),
+  'telefono'=> substr(preg_replace('/\D/', '', (string)($in['telefono'] ?? '')), 0, 15),
   'idioma'  => ($in['idioma'] ?? '') === 'en' ? 'en' : 'es',
   'fuente'  => ($in['fuente'] ?? '') === 'pdf' ? 'pdf' : 'manual',
   'kwh'     => $num($in['kwh'] ?? null),

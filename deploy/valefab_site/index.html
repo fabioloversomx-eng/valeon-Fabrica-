@@ -339,7 +339,7 @@ async function leer(e){
   try{
     const d=parseCFE(await pdfText(f));
     if(!d.kwhMax)throw 0;
-    track('recibo_pdf');FUENTE='pdf';cotizar({kwhMax:d.kwhMax,days:60,pay:d.pago||0,nombre:d.nombre||'',tarifa:d.tarifa||''});
+    track('recibo_pdf');FUENTE='pdf';pedirTel(d);
   }catch(x){
     $('err').textContent=tr('No pude leer bien ese archivo. Intente con el PDF de CFE o escriba sus datos.','I couldn\'t read that file properly. Try the CFE PDF or type your details.');$('err').hidden=false;
     $('man').hidden=false;$('manBtn').hidden=true;$('photoBtn').disabled=false;$('photoBtn').textContent=tr('📄 Intentar con otro archivo','📄 Try another file');
@@ -348,6 +348,26 @@ async function leer(e){
 }
 
 
+// ===== WhatsApp del cliente después de leer el PDF de CFE =====
+function pedirTel(d){
+  $('photoBtn').hidden=true;$('manBtn').hidden=true;$('man').hidden=true;$('err').hidden=true;$('prev').hidden=true;
+  const w=document.createElement('div');w.id='telw';
+  w.innerHTML=`<p><b>${tr('¡Listo, ya leí su recibo!','Done, I read your bill!')}</b> ${tr('¿A nombre de quién y a qué WhatsApp le enviamos su cotización?','Whose name and which WhatsApp number should we send your quote to?')}</p>
+   <label for="tnom">${tr('Su nombre','Your name')}</label><input id="tnom" type="text" autocomplete="name" value="${esc(tit(d.nombre||''))}">
+   <label for="tel">${tr('Su WhatsApp (10 dígitos)','Your WhatsApp number')}</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="${tr('Ej. 984 123 4567','e.g. 984 123 4567')}">
+   <div class="err" id="telerr" hidden></div>
+   <button class="btn btn-y" id="telok" type="button">${tr('Ver mi cotización','See my quote')}</button>`;
+  $('photoBtn').after(w);
+  say(tr('Ya leí su recibo. Déjeme su nombre y su WhatsApp y le muestro su cotización.','I\'ve read your bill. Leave me your name and WhatsApp and I\'ll show you your quote.'),'revisar');
+  const go=()=>{const t=$('tel').value.replace(/\D/g,''),nm=$('tnom').value.trim();
+    if(nm.length<2){$('telerr').textContent=tr('Escriba su nombre.','Please type your name.');$('telerr').hidden=false;$('tnom').focus();return}
+    if(t.length<10){$('telerr').textContent=tr('Escriba su WhatsApp a 10 dígitos.','Please type your WhatsApp number (at least 10 digits).');$('telerr').hidden=false;$('tel').focus();return}
+    track('telefono');cotizar({kwhMax:d.kwhMax,days:60,pay:d.pago||0,nombre:nm,tarifa:d.tarifa||'',telefono:t})};
+  $('telok').onclick=go;$('tel').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+  setTimeout(()=>($('tnom').value?$('tel'):$('tnom')).focus(),50);
+}
+function tit(x){return String(x).toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase())}
+
 // ===== Formulario "Quiero que me contacten" → n8n =====
 const LEAD_URL='https://valefab.app.n8n.cloud/webhook/60231c74-3046-4d96-867b-08410789a820';
 function leadForm(){track('formulario');
@@ -355,7 +375,7 @@ function leadForm(){track('formulario');
   const f=document.createElement('form');f.id='leadf';
   f.innerHTML=`<b>${tr('Déjenos sus datos y Johana le escribe hoy mismo','Leave your details and Johana will message you today')}</b>
    <input name="nombre" placeholder="${tr('Nombre','Name')}" required value="${esc(Q.nombre||'')}">
-   <input name="telefono" type="tel" placeholder="${tr('WhatsApp (10 dígitos)','WhatsApp number')}" required inputmode="tel">
+   <input name="telefono" type="tel" placeholder="${tr('WhatsApp (10 dígitos)','WhatsApp number')}" required inputmode="tel" value="${esc(Q.tel||'')}">
    <input name="email" type="email" placeholder="${tr('Correo (opcional)','Email (optional)')}">
    <button class="btn btn-g" type="submit">${tr('Enviar','Send')}</button><div class="msg"></div>`;
   $('lead').after(f);$('lead').hidden=true;
@@ -373,14 +393,17 @@ function leadForm(){track('formulario');
 const PAGO=tr('¿La quiere descargar? Puede pagar con un 70 % de anticipo y el resto al terminar la instalación. Y si prefiere pagar en mensualidades, también tenemos financiamiento: escríbanos o llámenos por WhatsApp y le explicamos todo.','Would you like to download it? You can pay a 70% deposit and the rest when the installation is finished. And if you prefer monthly payments, we also offer financing: message or call us on WhatsApp and we\'ll explain everything.');
 const LOC=EN?'en-US':'es-MX';
 function invTxt(kw){const need=kw*1.2;if(need<=15)return (INVS.find(x=>x>=need)||15)+' kW';return '2 × '+(INVS.find(x=>x>=need/2)||15)+' kW'}
-async function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa=''}){track('cotizacion');
+async function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa='',telefono=''}){track('cotizacion');
   card(null);acts([]);
   const kw=kwhMax/days/SUN, raw=Math.ceil(kw*1000/PANEL), n=Math.max(4,raw+(raw%2));
   const now=new Date(), until=new Date(now.getTime()+VALID*864e5);
   const num='VF-'+now.toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900)+100);
-  Q={n,big:n>50,kwhMax,pay,nombre,tarifa,num,fecha:now.toLocaleDateString(LOC),hasta:until.toLocaleDateString(LOC)};
+  Q={n,big:n>50,kwhMax,pay,nombre,tarifa,tel:telefono,num,fecha:now.toLocaleDateString(LOC),hasta:until.toLocaleDateString(LOC)};
   if(!Q.big){Q.kwp=n*PANEL/1000;Q.price=KITS[n];Q.priceIva=Q.price*IVA;Q.inv=invTxt(Q.kwp);Q.prod=Q.kwp*SUN*60;Q.years=pay>0?Q.priceIva/(pay*6):0}
-  try{const body=JSON.stringify({num:Q.num,idioma:LANG,fuente:FUENTE,kwh:Math.round(kwhMax),pago:Math.round(pay)||null,tarifa:tarifa,paneles:Q.big?null:n,kw:Q.kwp||null,inversor:Q.inv||'',precio:Q.priceIva?Math.round(Q.priceIva):null,anios:Q.years?Math.round(Q.years*10)/10:null,medida:Q.big});if(navigator.sendBeacon)navigator.sendBeacon('/cotizaciones.php',new Blob([body],{type:'text/plain'}));else fetch('/cotizaciones.php',{method:'POST',body,keepalive:true})}catch(e){}
+  try{const body=JSON.stringify({num:Q.num,nombre:Q.nombre||'',telefono:Q.tel||'',idioma:LANG,fuente:FUENTE,kwh:Math.round(kwhMax),pago:Math.round(pay)||null,tarifa:tarifa,paneles:Q.big?null:n,kw:Q.kwp||null,inversor:Q.inv||'',precio:Q.priceIva?Math.round(Q.priceIva):null,anios:Q.years?Math.round(Q.years*10)/10:null,medida:Q.big});if(navigator.sendBeacon)navigator.sendBeacon('/cotizaciones.php',new Blob([body],{type:'text/plain'}));else fetch('/cotizaciones.php',{method:'POST',body,keepalive:true})}catch(e){}
+  if(Q.tel){try{gtag('event','generate_lead',{origen:'valefab.mx',idioma:LANG,fuente:'recibo_pdf'});}catch(e){}
+    const paq=Q.big?'más de 50 paneles (a la medida)':`${Q.n} paneles, ${Q.kwp.toFixed(2)} kW, ${mxn(Q.priceIva)} con IVA`;
+    try{fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({nombre:Q.nombre||'',telefono:Q.tel,email:'',importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:'Subió su recibo CFE en valefab.mx y vio su cotización: escribirle por WhatsApp'+(EN?' · CLIENTE EN INGLÉS: escribirle en inglés':''),origen:'valefab.mx – recibo PDF'+(EN?' (inglés)':''),idioma:LANG})}).then(()=>track('lead')).catch(()=>{})}catch(e){}}
   await say(tr('Listo, ya revisé su recibo. Aquí está su cotización.','Done, I\'ve checked your bill. Here is your quote.'),'cotiz');
   render();say(PAGO,'pago');
 }
