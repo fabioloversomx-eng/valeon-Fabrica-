@@ -225,8 +225,9 @@ function acts(list){
   list.forEach(([label,fn,cls])=>{const b=document.createElement('button');b.type='button';b.className=cls||'btn btn-y';b.textContent=label;b.onclick=fn;a.appendChild(b)});
 }
 function card(html){const c=$('card');if(!html){c.hidden=true;c.innerHTML='';document.body.classList.remove('form');return}c.innerHTML=html;c.hidden=false;c.scrollTop=0;document.body.classList.toggle('form',!!c.querySelector('input'));
-  c.querySelectorAll('input').forEach(i=>i.addEventListener('focus',()=>setTimeout(()=>i.scrollIntoView({block:'center',behavior:'smooth'}),300)))}
-function verBtn(id){setTimeout(()=>{const b=$(id);if(b)b.scrollIntoView({block:'end',behavior:'smooth'})},150)}
+  c.querySelectorAll('input').forEach(enfoca)}
+function enfoca(i){i.addEventListener('focus',()=>setTimeout(()=>i.scrollIntoView({block:'center',behavior:'smooth'}),300))}
+function verBtn(id){setTimeout(()=>{const c=$('card');if($(id))c.scrollTo({top:c.scrollHeight,behavior:'smooth'})},150)}
 
 // ===== Inicio =====
 $('enter').onclick=async()=>{track(EN?'entrar_en':'entrar');
@@ -360,7 +361,7 @@ function pedirTel(d){
    <label for="tel">${tr('Su WhatsApp (10 dígitos)','Your WhatsApp number')}</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="${tr('Ej. 984 123 4567','e.g. 984 123 4567')}">
    <div class="err" id="telerr" hidden></div>
    <button class="btn btn-y" id="telok" type="button">${tr('Ver mi cotización','See my quote')}</button>`;
-  $('photoBtn').after(w);
+  $('photoBtn').after(w);w.querySelectorAll('input').forEach(enfoca);
   say(tr('Ya leí su recibo. Déjeme su nombre y su WhatsApp y le muestro su cotización.','I\'ve read your bill. Leave me your name and WhatsApp and I\'ll show you your quote.'),'revisar');
   const go=()=>{const t=$('tel').value.replace(/\D/g,''),nm=$('tnom').value.trim();
     if(nm.length<2){$('telerr').textContent=tr('Escriba su nombre.','Please type your name.');$('telerr').hidden=false;$('tnom').focus();return}

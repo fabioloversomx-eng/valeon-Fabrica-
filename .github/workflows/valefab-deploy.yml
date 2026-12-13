@@ -1,0 +1,78 @@
+name: valefab.mx – prueba como cliente y publicación
+
+on:
+  push:
+    branches: [valefab-english]
+    paths:
+      - 'deploy/valefab_site/**'
+      - 'deploy/tests/**'
+      - '.github/workflows/valefab-deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: valefab-deploy
+  cancel-in-progress: false
+
+jobs:
+  prueba:
+    name: Prueba en teléfonos (iPhone SE, iPhone 13, Pixel 7, escritorio)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Instalar navegador de prueba
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Recorrer el sitio como un cliente hasta el precio
+        run: |
+          cp -r deploy/valefab_site /tmp/site
+          php -S 127.0.0.1:8099 -t /tmp/site > /tmp/php.log 2>&1 &
+          sleep 1
+          VF_OUT=vf-test-shots node deploy/tests/valefab_mobile.js
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-telefonos
+          path: vf-test-shots/
+
+  publicar:
+    name: Publicar en GoDaddy
+    needs: prueba
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Revisar que exista la contraseña FTP
+        id: chk
+        env:
+          P: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -z "$P" ]; then echo "Falta el secreto FTP_PASSWORD: no se publica."; echo "ok=no" >> "$GITHUB_OUTPUT"; else echo "ok=si" >> "$GITHUB_OUTPUT"; fi
+      - name: Subir archivos que cambiaron (no borra nada del servidor)
+        if: steps.chk.outputs.ok == 'si'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ vars.FTP_SERVER }}
+          username: ${{ vars.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./deploy/valefab_site/
+          server-dir: ./
+          dangerous-clean-slate: false
+          # Estas 2 páginas en el servidor son más nuevas que las del repositorio (12/12): no se tocan hasta sincronizarlas
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            paneles-solares-playa-del-carmen.html
+            solar-panels-playa-del-carmen.html
+      - name: Comprobar que el sitio publicado es igual al del repositorio
+        if: steps.chk.outputs.ok == 'si'
+        continue-on-error: true
+        run: |
+          sleep 5
+          curl -sSL -A "Mozilla/5.0 (valefab-deploy-check)" "https://valefab.mx/index.html?nc=$GITHUB_RUN_ID" -o /tmp/live.html || true
+          if cmp -s /tmp/live.html deploy/valefab_site/index.html; then echo "Publicado y verificado."; else echo "::warning::No se pudo confirmar el archivo publicado (puede ser la verificación anti-bots de GoDaddy)."; fi
