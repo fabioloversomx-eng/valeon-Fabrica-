@@ -109,7 +109,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06101f;font:16px/1.5 
 #sub .who.cli{color:#9fd3ff}
 #lang{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:13;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(6,16,31,.55);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(8px);color:#fff;font:700 14px Inter,sans-serif;text-decoration:none;text-shadow:none}
 #lang:hover{background:rgba(6,16,31,.8)}#lang:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-@media(max-width:760px){#card{top:68px}}
+@media(max-width:760px){#card{top:68px}body.form #card{max-height:calc(100% - 84px)}body.form #sub{display:none}#card #calc,#card #telok{position:sticky;bottom:-8px;z-index:2;box-shadow:0 -10px 14px 6px #fff}}
 </style>
 </head>
 <body>
@@ -224,7 +224,9 @@ function acts(list){
   const a=$('acts');a.innerHTML='';
   list.forEach(([label,fn,cls])=>{const b=document.createElement('button');b.type='button';b.className=cls||'btn btn-y';b.textContent=label;b.onclick=fn;a.appendChild(b)});
 }
-function card(html){const c=$('card');if(!html){c.hidden=true;c.innerHTML='';return}c.innerHTML=html;c.hidden=false}
+function card(html){const c=$('card');if(!html){c.hidden=true;c.innerHTML='';document.body.classList.remove('form');return}c.innerHTML=html;c.hidden=false;c.scrollTop=0;document.body.classList.toggle('form',!!c.querySelector('input'));
+  c.querySelectorAll('input').forEach(i=>i.addEventListener('focus',()=>setTimeout(()=>i.scrollIntoView({block:'center',behavior:'smooth'}),300)))}
+function verBtn(id){setTimeout(()=>{const b=$(id);if(b)b.scrollIntoView({block:'end',behavior:'smooth'})},150)}
 
 // ===== Inicio =====
 $('enter').onclick=async()=>{track(EN?'entrar_en':'entrar');
@@ -297,7 +299,8 @@ async function recibo(skipLine){track('cotizar');
     <button class="btn btn-y" id="calc" type="button">${tr('Ver mi cotización','See my quote')}</button>
    </div>`);
   acts([]);
-  if(photo){$('photoBtn').onclick=()=>$('file').click();$('manBtn').onclick=()=>{$('man').hidden=false;$('manBtn').hidden=true};$('file').onchange=leer}
+  if(photo){$('photoBtn').onclick=()=>$('file').click();$('manBtn').onclick=()=>{$('man').hidden=false;$('manBtn').hidden=true;verBtn('calc')};$('file').onchange=leer}
+  ['kwh','pay','nom'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('calc').click()}}));
   $('calc').onclick=()=>{const k=parseFloat($('kwh').value);if(!(k>0)){$('kwh').focus();return}track('datos_manual');FUENTE='manual';
     cotizar({kwhMax:k,pay:parseFloat($('pay').value)||0,nombre:$('nom').value.trim(),tarifa:''})};
 }
@@ -333,7 +336,7 @@ async function leer(e){
   if(!isPdf){ // las fotos no se leen solas fuera de claude.ai: datos a mano
     $('prev').src=URL.createObjectURL(f);$('prev').hidden=false;
     $('man').hidden=false;$('manBtn').hidden=true;
-    $('err').textContent=tr('Con la foto a la vista, escriba aquí abajo el consumo más alto de la gráfica y lo que paga. Si tiene el PDF de CFE, súbalo y lo leo yo sola.','With the photo in front of you, type below the highest consumption on the chart and what you pay. If you have the CFE PDF, upload it and I\'ll read it myself.');$('err').hidden=false;$('kwh').focus();return}
+    $('err').textContent=tr('Con la foto a la vista, escriba aquí abajo el consumo más alto de la gráfica y lo que paga. Si tiene el PDF de CFE, súbalo y lo leo yo sola.','With the photo in front of you, type below the highest consumption on the chart and what you pay. If you have the CFE PDF, upload it and I\'ll read it myself.');$('err').hidden=false;$('kwh').focus();verBtn('calc');return}
   $('photoBtn').disabled=true;$('photoBtn').textContent=tr('Leyendo su recibo…','Reading your bill…');
   say(tr('Déjeme revisar su recibo… un momentito.','Let me check your bill… just a moment.'),'revisar');
   try{
@@ -342,7 +345,7 @@ async function leer(e){
     track('recibo_pdf');FUENTE='pdf';pedirTel(d);
   }catch(x){
     $('err').textContent=tr('No pude leer bien ese archivo. Intente con el PDF de CFE o escriba sus datos.','I couldn\'t read that file properly. Try the CFE PDF or type your details.');$('err').hidden=false;
-    $('man').hidden=false;$('manBtn').hidden=true;$('photoBtn').disabled=false;$('photoBtn').textContent=tr('📄 Intentar con otro archivo','📄 Try another file');
+    $('man').hidden=false;$('manBtn').hidden=true;$('photoBtn').disabled=false;$('photoBtn').textContent=tr('📄 Intentar con otro archivo','📄 Try another file');verBtn('calc');
     say(tr('Mmm, no pude leer bien su recibo. ¿Me ayuda con otro archivo, o escribiendo sus datos?','Hmm, I couldn\'t read your bill properly. Could you help me with another file, or by typing your details?'),'error');
   }
 }
@@ -364,7 +367,7 @@ function pedirTel(d){
     if(t.length<10){$('telerr').textContent=tr('Escriba su WhatsApp a 10 dígitos.','Please type your WhatsApp number (at least 10 digits).');$('telerr').hidden=false;$('tel').focus();return}
     track('telefono');cotizar({kwhMax:d.kwhMax,days:60,pay:d.pago||0,nombre:nm,tarifa:d.tarifa||'',telefono:t})};
   $('telok').onclick=go;$('tel').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
-  setTimeout(()=>($('tnom').value?$('tel'):$('tnom')).focus(),50);
+  setTimeout(()=>($('tnom').value?$('tel'):$('tnom')).focus(),50);verBtn('telok');
 }
 function tit(x){return String(x).toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase())}
 
