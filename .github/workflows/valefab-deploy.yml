@@ -29,6 +29,8 @@ jobs:
       - name: Recorrer el sitio como un cliente hasta el precio
         run: |
           cp -r deploy/valefab_site /tmp/site
+          # librerías que en el servidor existen pero no están en el repositorio
+          [ -f /tmp/site/jspdf.umd.min.js ] || curl -sSfL https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js -o /tmp/site/jspdf.umd.min.js
           php -S 127.0.0.1:8099 -t /tmp/site > /tmp/php.log 2>&1 &
           sleep 1
           VF_OUT=vf-test-shots node deploy/tests/valefab_mobile.js
@@ -55,8 +57,8 @@ jobs:
         if: steps.chk.outputs.ok == 'si'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ vars.FTP_SERVER }}
-          username: ${{ vars.FTP_USERNAME }}
+          server: p3plzcpnl507001.prod.phx3.secureserver.net
+          username: github@valefab.mx
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
           local-dir: ./deploy/valefab_site/
