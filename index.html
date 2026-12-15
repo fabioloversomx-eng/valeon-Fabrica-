@@ -119,6 +119,13 @@ select{min-height:48px;border-radius:10px;border:2px solid var(--y);padding:0 14
 @media(max-width:600px){#hud{padding:8px 10px;gap:6px;align-items:flex-start}body.in #hud #people{display:none!important}#homeTxt{display:none}#homeBtn{padding:0 12px;flex:none}body.in #hud #clock{display:block!important;font-size:12px;line-height:1.3;padding:6px 12px;border-radius:12px;max-width:74vw;text-align:right}.hv{object-position:67% 50%;transform:none}body.office .hv{transform:none;object-position:50% 25%}#mapbox{top:56px;left:10px;width:50vw}#card{top:auto;bottom:178px;left:10px;right:10px;width:auto;max-height:46vh;padding:14px}#card h2{font-size:20px}#card table{font-size:14px}#card td{padding:4px 0}#sub{font-size:14px;padding:10px 12px}body.office #card{width:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style>
+@media(max-width:760px){
+ body.tecnico #bottom{z-index:8;gap:8px;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+ body.tecnico #chips button{min-height:48px;}
+ body.tecnico #card{bottom:max(178px,calc(var(--tech-dialog-height,170px) + 8px));max-height:min(46dvh,calc(100dvh - var(--tech-dialog-height,170px) - 80px));}
+}
+</style>
 </head>
 <body>
 <div id="stage"></div>
@@ -366,11 +373,58 @@ const AUD={"Acompáñeme, entremos a la línea de producción.": "voz/v44.mp3", 
 const VO=new Audio();VO.preload='auto';let voOk=false;
 function voUnlock(){try{VO.src='voz/v00.mp3';VO.muted=true;const p=VO.play();if(p&&p.then)p.then(()=>{VO.pause();VO.currentTime=0;VO.muted=false;voOk=true;voBtn(false)}).catch(()=>{VO.muted=false;voBtn(true)});else{VO.muted=false;voOk=true}}catch(e){voBtn(true)}}
 function voBtn(show){let b=document.getElementById('voBtn');if(!b){b=document.createElement('button');b.id='voBtn';b.textContent='🔊 Toque aquí para activar la voz';b.style.cssText='position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;background:#f5c400;color:#0b2545;font-weight:700;font-size:17px;border:0;border-radius:24px;padding:12px 22px;box-shadow:0 4px 18px rgba(0,0,0,.35);cursor:pointer;display:none';b.onclick=()=>{VO.muted=false;const p=VO.play();if(p&&p.then)p.then(()=>{voOk=true;voBtn(false)}).catch(()=>{});else voBtn(false)};document.body.appendChild(b)}b.style.display=show?'block':'none'}
-function playAud(u){return new Promise(r=>{try{VO.onended=()=>r(true);VO.onerror=()=>r(false);VO.muted=false;VO.src=u;VO.currentTime=0;const p=VO.play();if(p&&p.then)p.then(()=>{voOk=true;voBtn(false)}).catch(()=>{voBtn(true);r(false)})}catch(e){r(false)}})}
-const VSC={w27:"G",v00:"L",v44:"L",v20:"G",v21:"G",v22:"G",v23:"G",v24:"G",v25:"G",v26:"G",v27:"G",v28:"G",v29:"G",v30:"G",v31:"G",v32:"G",v33:"G",v34:"G",v35:"G",v36:"G",v37:"G",v38:"G",v39:"G",v05:"T",v40:"T",v41:"T",v42:"T",v43:"T",v06:"T",v08:"T",v10:"O",v11:"O",v12:"O",v13:"O",v14:"O",v15:"O",v16:"O",v17:"O",v18:"O",v19:"O",w00:"O",w01:"O",w02:"O",w03:"O",w04:"O",w05:"O"},VSM={L:'lobby',G:'lobby',T:'tecnico',O:'office'};const hdCodes=new Set(["v10","v11","v12","v13","v14","v15","v16","v17","v18","v19","w00","w01","w02","w03","w04","w05","w16","w17","w18","w19","w20","w21","w22","w23","w24","w25","w36","v22","v23","v25","v26","v27","v28","v29","v30","v31","v32","v33","v34","v35","v36","v37","v38","v39","w26","w28","w29","w30","w31","w32"]);Object.assign(VSC,{"v10":"O","v11":"O","v12":"O","v13":"O","v14":"O","v15":"O","v16":"O","v17":"O","v18":"O","v19":"O","w00":"O","w01":"O","w02":"O","w03":"O","w04":"O","w05":"O","w16":"O","w17":"O","w18":"O","w19":"O","w20":"O","w21":"O","w22":"O","w23":"O","w24":"O","w25":"O","w36":"O","v22":"G","v23":"G","v25":"G","v26":"G","v27":"G","v28":"G","v29":"G","v30":"G","v31":"G","v32":"G","v33":"G","v34":"G","v35":"G","v36":"G","v37":"G","v38":"G","v39":"G","w26":"G","w28":"G","w29":"G","w30":"G","w31":"G","w32":"G"});function playVS(c,override){return new Promise(r=>{const v=$('vLS');let done=false,started=false;const fin=x=>{if(done)return;done=true;v.classList.remove('on');setTimeout(()=>{if(!v.classList.contains('on'))try{v.pause()}catch(e){}},500);r(x)};v.onended=()=>fin(true);v.onerror=()=>fin(started);v.src=override||(hdCodes.has(c)?'video/hd_'+c+'.mp4':c==='v20'?'video/valentina-guatemala-720p.mp4':'video/vs_'+c+'.mp4'+(c==='v21'?'?hd=2':''));v.style.objectPosition=VSC[c]==='G'?'50% 40%':'';v.muted=false;v.currentTime=0;v.addEventListener('playing',()=>{started=true;voOk=true;const show=()=>{if(!done)v.classList.add('on')};if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(show);else setTimeout(show,60)},{once:true});const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;fin(false)});const st0=()=>{if(done||started)return;if(PAUSED){setTimeout(st0,1000);return}try{v.pause()}catch(e){}fin(false)};setTimeout(st0,5000)})}
+// Resolve narration even if a mobile browser stops delivering media events.
+function playNarration(media, src, video=false){
+ return new Promise(resolve=>{
+  let done=false,started=false,lastTime=0,lastProgress=performance.now(),timer;
+  function finish(ok){
+   if(done)return;
+   done=true;clearInterval(timer);
+   media.removeEventListener('ended',onEnd);
+   media.removeEventListener('error',onError);
+   media.removeEventListener('playing',onPlaying);
+   if(video)media.classList.remove('on');
+   media.pause();
+   resolve(ok);
+  }
+  function onEnd(){finish(true)}
+  function onError(){finish(started)}
+  function onPlaying(){
+   if(!started){
+    started=true;lastProgress=performance.now();voOk=true;
+    if(video){
+     const show=()=>{if(!done)media.classList.add('on')};
+     if(media.requestVideoFrameCallback)media.requestVideoFrameCallback(show);else setTimeout(show,60);
+    }else voBtn(false);
+   }
+  }
+  try{
+   media.addEventListener('ended',onEnd);
+   media.addEventListener('error',onError);
+   media.addEventListener('playing',onPlaying);
+   media.muted=false;media.src=src;media.currentTime=0;
+   timer=setInterval(()=>{
+    const now=performance.now();
+    if(PAUSED||document.hidden){lastProgress=now;return}
+    if(media.ended){finish(true);return}
+    if(media.currentTime>lastTime+.05){lastTime=media.currentTime;lastProgress=now;onPlaying();return}
+    if(now-lastProgress>(started?10000:video?5000:8000))finish(started);
+   },250);
+   const play=media.play();
+   if(play&&play.catch)play.catch(()=>{if(done)return;if(!video)voBtn(true);finish(false)});
+  }catch(e){finish(false)}
+ });
+}
+function playAud(u){return playNarration(VO,u)}
+const VSC={w27:"G",v00:"L",v44:"L",v20:"G",v21:"G",v22:"G",v23:"G",v24:"G",v25:"G",v26:"G",v27:"G",v28:"G",v29:"G",v30:"G",v31:"G",v32:"G",v33:"G",v34:"G",v35:"G",v36:"G",v37:"G",v38:"G",v39:"G",v05:"T",v40:"T",v41:"T",v42:"T",v43:"T",v06:"T",v08:"T",v10:"O",v11:"O",v12:"O",v13:"O",v14:"O",v15:"O",v16:"O",v17:"O",v18:"O",v19:"O",w00:"O",w01:"O",w02:"O",w03:"O",w04:"O",w05:"O"},VSM={L:'lobby',G:'lobby',T:'tecnico',O:'office'};const hdCodes=new Set(["v10","v11","v12","v13","v14","v15","v16","v17","v18","v19","w00","w01","w02","w03","w04","w05","w16","w17","w18","w19","w20","w21","w22","w23","w24","w25","w36","v22","v23","v25","v26","v27","v28","v29","v30","v31","v32","v33","v34","v35","v36","v37","v38","v39","w26","w28","w29","w30","w31","w32"]);Object.assign(VSC,{"v10":"O","v11":"O","v12":"O","v13":"O","v14":"O","v15":"O","v16":"O","v17":"O","v18":"O","v19":"O","w00":"O","w01":"O","w02":"O","w03":"O","w04":"O","w05":"O","w16":"O","w17":"O","w18":"O","w19":"O","w20":"O","w21":"O","w22":"O","w23":"O","w24":"O","w25":"O","w36":"O","v22":"G","v23":"G","v25":"G","v26":"G","v27":"G","v28":"G","v29":"G","v30":"G","v31":"G","v32":"G","v33":"G","v34":"G","v35":"G","v36":"G","v37":"G","v38":"G","v39":"G","w26":"G","w28":"G","w29":"G","w30":"G","w31":"G","w32":"G"});function playVS(c,override){
+ const v=$('vLS');
+ const src=override||(hdCodes.has(c)?'video/hd_'+c+'.mp4':c==='v20'?'video/valentina-guatemala-720p.mp4':'video/vs_'+c+'.mp4'+(c==='v21'?'?hd=2':''));
+ v.style.objectPosition=VSC[c]==='G'?'50% 40%':'';
+ return playNarration(v,src,true);
+}
 async function say0(text){$('subtext').textContent=text;if(AUD[text]){const c=AUD[text].slice(4,7);if((st.lang!=='en'||c==='w27'||hdCodes.has(c))&&VSC[c]&&(['G','O'].includes(VSC[c])||(VSM[VSC[c]]===hvMode&&$('stage').classList.contains('hvon')))){if(await playVS(c))return}if(await playAud(AUD[text]))return}if(false&&tts){try{await tts.speak(text,{language:st.lang==='en'?'en':'es',voice:'rounded',rate:.95});return}catch(e){}}await wait(Math.max(2200,text.split(' ').length*330))}
 let pending=null;
-function ask(opts,def,ms=15000){$('chips').innerHTML='';opts.forEach(([k,lab])=>{const b=document.createElement('button');b.textContent=lab;b.onclick=()=>resolveAsk(k);$('chips').appendChild(b)});return new Promise(res=>{const f=()=>{if(PAUSED){if(pending)pending.tm=setTimeout(f,500);return}resolveAsk(def)};const tm=setTimeout(f,ms);pending={opts,res,tm}})}
+function ask(opts,def,ms=15000){$('chips').innerHTML='';opts.forEach(([k,lab])=>{const b=document.createElement('button');b.textContent=lab;b.onclick=()=>resolveAsk(k);$('chips').appendChild(b)});return new Promise(res=>{const f=()=>{if(PAUSED){if(pending)pending.tm=setTimeout(f,500);return}resolveAsk(def)};const tm=ms>0?setTimeout(f,ms):null;pending={opts,res,tm}})}
 function resolveAsk(k){if(!pending)return;clearTimeout(pending.tm);const r=pending.res;pending=null;$('chips').innerHTML='';$('heard').textContent='';r(k)}
 const KW={prod:/produc|fabrica|lingot|celda|production/i,tec:/t[eé]cnic|panel|ficha|technical|datasheet/i,com:/comercial|oficina|venta|precio|pago|sales|office|price/i,640:/640|seis ?cientos cuarenta|six hundred forty/i,525:/525|quinientos veinti|five hundred twenty/i,735:/735|setecientos treinta|seven hundred thirty/i,again:/otro|another|again/i,go:/segu|continu|go on|next/i,yes:/^\s*(s[ií]|claro|ok|yes|sure|por favor)/i,no:/^\s*no\b/i};
 async function heardFinal(text){$('heard').textContent='“'+text+'”';try{await dict.stop()}catch(e){}if(aOpen){aUser(text);return}if(!pending){return}const low=text.toLowerCase();const hit=pending.opts.find(([k])=>KW[k]&&KW[k].test(text))||pending.opts.find(([k,lab])=>k!=='_free'&&!KW[k]&&low.includes(String(lab).toLowerCase().split(' ')[0]));if(hit){resolveAsk(hit[0]);return}if(pending.opts[0]&&pending.opts[0][0]==='_free'){resolveAsk(text);return}await freeQuestion(text)}
@@ -430,9 +484,9 @@ function updateVisitLink() {
   if(link) link.href=visitWhatsApp();
 }
 
-async function roomTec(){const L=T[st.lang];await go('tec');pointing=true;await say(L.tecHi);pointing=false;let again=true;while(again){const w=await ask([['640','640 W'],['525','525 W'],['735','735 W']],'640');Object.values(tec).forEach(o=>o.spot.intensity=0);tec[w].spot.intensity=2.2;spinW=w;st.panel=w;updateVisitLink();const x=P[w];
+async function roomTec(){const L=T[st.lang];await go('tec');pointing=true;await say(L.tecHi);pointing=false;let again=true;while(again){const w=await ask([['640','640 W'],['525','525 W'],['735','735 W']],'640',0);Object.values(tec).forEach(o=>o.spot.intensity=0);tec[w].spot.intensity=2.2;spinW=w;st.panel=w;updateVisitLink();const x=P[w];
 card(`<h2>Panel ${w} W</h2><a class="btn-y" target="_blank" rel="noopener" href="${visitWhatsApp()}">${st.lang==="en"?"Request a quote":"Cotizar este modelo"} · ${w} W</a><table><tr><td>Medidas</td><td>${x.d}</td></tr><tr><td>Peso</td><td>${x.w}</td></tr><tr><td>Eficiencia</td><td>${x.e}</td></tr><tr><td>Paneles por pallet</td><td>${x.pal}</td></tr><tr><td>Pallets por 40HQ</td><td>${x.np}</td></tr><tr><td>Paneles por 40HQ</td><td>${x.c}</td></tr><tr><td>Garantía</td><td>15 + 30 años</td></tr></table><button class="btn-y" id="dl" style="padding:0 18px;width:100%;margin-top:10px" onclick="dlSheet('${w}')">⬇ ${st.lang==='en'?'Download datasheet (PDF)':'Descargar ficha técnica (PDF)'}</button>`);
-await say(L.spec(w,x));$('dl').classList.add('pulse');await say(L.dl);$('dl').classList.remove('pulse');await say(L.war);await say(L.bat);const n=await ask([['again',L.again],['go',L.go]],'go',12000);again=n==='again';if(again)await say(L.tecHi)}spinW=null;card()}
+await say(L.spec(w,x));$('dl').classList.add('pulse');await say(L.dl);$('dl').classList.remove('pulse');await say(L.war);await say(L.bat);const n=await ask([['again',L.again],['go',L.go]],'go',0);again=n==='again';if(again)await say(L.tecHi)}spinW=null;card()}
 async function roomCom(){const L=T[st.lang],c=C[st.cc];await go('com');await say(L.comHi);if(andres)andres.play('Idle');
 card(`<h2>${st.lang==='en'?'How we work':'Cómo trabajamos'}</h2><ol class="steps">${L.steps.map((s,i)=>`<li data-n="${i+1}">${esc(s)}</li>`).join('')}</ol>`);const lis=()=>[...document.querySelectorAll('.steps li')];
 for(let i=0;i<5;i++){lis()[i]&&lis()[i].classList.add('on');const target=i<2?0:i===2?.1:i===3?.85:1;const s0=shipT;for(let k=1;k<=20;k++){shipT=s0+(target-s0)*k/20;drawMap(c.ports[0]&&c.ports[0][0]);await wait(30)}await say(L.s[i])}
@@ -461,5 +515,11 @@ $('country').addEventListener('change',()=>{$('lang').value=C[$('country').value
 <a id="waFix" href="https://wa.me/529842022271?text=Hola%2C%20vengo%20de%20la%20f%C3%A1brica%20virtual%20de%20Valeon" target="_blank" rel="noopener" aria-label="WhatsApp Valeon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg><span>WhatsApp</span></a>
 <style>#waFix{position:fixed;right:16px;bottom:20px;z-index:30;display:flex;align-items:center;gap:8px;height:56px;padding:0 18px 0 14px;border-radius:28px;background:#25d366;color:#fff;font:800 16px "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:bottom .25s ease}#waFix:focus-visible{outline:3px solid #ffd400;outline-offset:2px}@media(max-width:600px){#waFix{width:56px;padding:0;justify-content:center}#waFix span{display:none}}</style>
 <script>(function(){var b=document.getElementById('waFix');if(!b)return;function pos(){var W=innerWidth,H=innerHeight,r0=b.getBoundingClientRect(),x0=W-16-r0.width-8,top=H-8;['sub','chips','card','heard','mic'].forEach(function(id){var e=document.getElementById(id);if(!e)return;var r=e.getBoundingClientRect();if(!r.width||!r.height||getComputedStyle(e).display==='none')return;if(r.right>x0&&r.top<top&&r.top>100&&r.bottom>H*0.35)top=r.top});var a=document.querySelector('#andres.open .ap');if(a){var r=a.getBoundingClientRect();if(r.right>x0&&r.top<top&&r.bottom>H*0.35)top=r.top}var s=document.getElementById('start');if(s&&getComputedStyle(s).display!=='none'){var e=document.getElementById('enter');if(e){var r=e.getBoundingClientRect();if(r.right>x0&&W<=760)top=Math.min(top,H-20)}}var bb=Math.max(20,H-top+12);b.style.bottom=bb+'px';var c=document.getElementById('clFix');if(c)c.style.bottom=(bb+66)+'px'}setInterval(pos,400);addEventListener('resize',pos);pos()})();</script>
-<style>body:not(.in) #clFix{position:fixed;z-index:30;display:flex;align-items:center;height:44px;right:var(--classic-right,165px);bottom:24px!important;padding:0 14px;border-radius:22px;color:white;background:#112742;border:2px solid white;text-decoration:none;font:700 15px system-ui}body:not(.in) #clasica{display:none}body:not(.in) #waFix{bottom:18px!important}@media(max-width:760px){body:not(.in) #start{padding-bottom:80px}}</style><script>function alignClassic(){document.documentElement.style.setProperty('--classic-right',(innerWidth-document.getElementById('waFix').getBoundingClientRect().left+8)+'px')}addEventListener('resize',alignClassic);alignClassic()</script></body>
+<style>body:not(.in) #clFix{position:fixed;z-index:30;display:flex;align-items:center;height:44px;right:var(--classic-right,165px);bottom:24px!important;padding:0 14px;border-radius:22px;color:white;background:#112742;border:2px solid white;text-decoration:none;font:700 15px system-ui}body:not(.in) #clasica{display:none}body:not(.in) #waFix{bottom:18px!important}@media(max-width:760px){body:not(.in) #start{padding-bottom:80px}}</style><script>function alignClassic(){document.documentElement.style.setProperty('--classic-right',(innerWidth-document.getElementById('waFix').getBoundingClientRect().left+8)+'px')}addEventListener('resize',alignClassic);alignClassic()</script><script>
+if(window.ResizeObserver){
+ const bottom=document.getElementById('bottom');
+ new ResizeObserver(()=>document.documentElement.style.setProperty('--tech-dialog-height',bottom.offsetHeight+'px')).observe(bottom);
+}
+</script>
+</body>
 </html>
