@@ -135,7 +135,7 @@ select{min-height:48px;border-radius:10px;border:2px solid var(--y);padding:0 14
 <div id="vhello"><img class="vfoto" src="val.jpg" alt="Valentina" style="width:112px;height:75px;border-radius:10px;object-fit:cover"><audio id="firstGreeting" preload="auto" src="voz/bienvenida.mp3"></audio><span>¡Hola! Soy <b>Valentina</b>. Bienvenido a la primera fábrica de paneles solares en 3D. Acompáñeme a recorrerla.</span><button id="vplay" type="button" aria-label="Escuchar a Valentina">🔊</button></div>
 <div id="start">
   <div class="box">
-    <h1>Elija su avatar</h1>
+    <h1>Fábrica Valeon 3D</h1>
     <p>Visite la fábrica de paneles Valeon como en un videojuego.</p>
     <div class="avatars">
       <button class="av" data-av="h" aria-pressed="true"><img src="av_h.jpg" alt="Avatar hombre"></button>
@@ -147,7 +147,7 @@ select{min-height:48px;border-radius:10px;border:2px solid var(--y);padding:0 14
     </div>
     <div class="row"><label for="lang">Idioma / Language</label><select id="lang"><option value="es">Español</option><option value="en">English</option></select></div><button id="enter" class="btn-y">Entrar a la fábrica</button>
     <div><a id="clasica" href="https://www.lotuseurope.net/clasico.html" target="_top" rel="noopener">Ver versión clásica del sitio</a></div>
-    <div class="note">Active el sonido: Valentina lo guía con su voz.</div>
+    <div id="ccNote" class="note"></div>
   </div>
 </div>
 
@@ -514,7 +514,24 @@ document.querySelectorAll('.av').forEach(b=>b.onclick=()=>{document.querySelecto
 $('country').addEventListener('change',()=>{$('lang').value=C[$('country').value].l;labels()});function labels(){const en=$('lang').value==='en';$('enter').textContent=en?'Enter the factory':'Entrar a la fábrica';$('clFix').textContent=en?'Classic website':'Sitio clásico'}$('lang').onchange=labels;$('enter').onclick=()=>{voUnlock();trk('enter',{cc:$('country').value,l:$('lang').value});document.body.classList.add('in');$('homeTxt').textContent=$('lang').value==='en'?'Home':'Inicio';st.cc=$('country').value;st.lang=$('lang').value;updateVisitLink();document.documentElement.lang=st.lang;$('start').style.display='none';$('vhello').style.display='none';$('bottom').style.display='';tick();setInterval(tick,6e4);$('people').innerHTML=T[st.lang].ppl(1);pushPresence();if(tts){try{tts.speak(' ').catch(()=>{})}catch(e){}}tour()};
 }
 </script>
-<script>(function(){var a=document.getElementById("firstGreeting"),done=false,h=document.getElementById("vhello"),b=document.getElementById("vplay"),s=document.getElementById("start");if(!h||!b)return;a.onplay=function(){h.classList.add("talk")};a.onended=a.onpause=function(){h.classList.remove("talk")};function go(){if(done)return;try{a.currentTime=0;var p=a.play();if(p&&p.then)p.then(function(){done=true;off()}).catch(function(){});else done=true}catch(e){}}var EV=["pointerdown","touchstart","keydown","wheel","scroll"];function off(){EV.forEach(function(t){removeEventListener(t,go,true)})}EV.forEach(function(t){addEventListener(t,go,{capture:true,passive:true})});go();b.addEventListener("click",function(e){e.stopPropagation();go()});if(s)s.addEventListener("pointerdown",function(e){if(!done&&e.target.id!=="enter")go()},true);var en=document.getElementById("enter");if(en)en.addEventListener("click",function(){try{a.pause()}catch(e){}});})();</script>
+<script>(function(){var a=document.getElementById("firstGreeting"),done=false,h=document.getElementById("vhello"),b=document.getElementById("vplay"),s=document.getElementById("start");if(!h||!b)return;a.onplay=function(){h.classList.add("talk")};a.onended=a.onpause=function(){h.classList.remove("talk")};function go(){if(done)return;try{a.currentTime=0;var p=a.play();if(p&&p.then)p.then(function(){done=true;off()}).catch(function(){});else done=true}catch(e){}}var EV=["pointerdown","touchstart","keydown","wheel","scroll"];function off(){EV.forEach(function(t){removeEventListener(t,go,true)})}EV.forEach(function(t){addEventListener(t,go,{capture:true,passive:true})});go();b.addEventListener("click",function(e){e.stopPropagation();go()});if(s)s.addEventListener("pointerdown",function(e){if(!done&&e.target.id!=="enter")go()},true);var en=document.getElementById("enter");})();</script>
+<script>(function(){
+var TZ={"America/Guatemala":"GT","America/El_Salvador":"SV","America/Tegucigalpa":"HN","America/Managua":"NI","America/Costa_Rica":"CR","America/Panama":"PA","America/Belize":"BZ","America/Santo_Domingo":"DO","America/Puerto_Rico":"PR","America/Havana":"CU","America/Jamaica":"JM","America/Port_of_Spain":"TT","America/Nassau":"BS","America/Barbados":"BB","America/Guyana":"GY","America/Bogota":"CO","America/Caracas":"VE","America/Guayaquil":"EC","America/Lima":"PE","America/La_Paz":"BO","America/Santiago":"CL","America/Asuncion":"PY","America/Montevideo":"UY"};
+var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+var en=/^en/i.test(navigator.language||""),cc=TZ[tz]||(/^America\/(Mexico_City|Cancun|Merida|Monterrey|Matamoros|Chihuahua|Ciudad_Juarez|Ojinaga|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana)$/.test(tz)?"MX":(/^America\/Argentina/.test(tz)?"AR":(en?"XE":"XX")));
+var sel=document.getElementById("country"),lg=document.getElementById("lang"),note=document.getElementById("ccNote"),box=document.querySelector("#start .box");if(!sel||!lg||!box)return;
+if(sel.querySelector('option[value="'+cc+'"]')){sel.value=cc;sel.dispatchEvent(new Event("change"))}
+if(en&&(cc==="XX"||cc==="XE")){lg.value="en";lg.dispatchEvent(new Event("change"))}
+var hide=[box.querySelector(".avatars")].concat([].slice.call(box.querySelectorAll(".row")));hide.forEach(function(e){if(e)e.style.display="none"});
+var b=document.getElementById("enter");if(b){b.style.fontSize="22px";b.style.height="64px";b.style.width="100%";b.style.marginTop="14px"}
+function lab(){var o=sel.options[sel.selectedIndex];var e=lg.value==="en";note.innerHTML=(e?"Country: ":"País: ")+"<b>"+(o?o.textContent:"")+"</b> · <a href=\"#\" id=\"ccCh\" style=\"color:#ffd400\">"+(e?"change":"cambiar")+"</a>";document.getElementById("ccCh").onclick=function(ev){ev.preventDefault();hide.forEach(function(x){if(x)x.style.display=""});note.style.display="none"}}
+sel.addEventListener("change",lab);lg.addEventListener("change",lab);lab();
+var a=document.getElementById("firstGreeting");
+if(b&&a){var busy=false;document.addEventListener("click",function(ev){var t=ev.target&&ev.target.closest&&ev.target.closest("#enter");if(!t)return;ev.stopPropagation();ev.preventDefault();if(busy)return;busy=true;var fired=false;function go(){if(fired)return;fired=true;try{a.onended=null}catch(e){}if(b.onclick)b.onclick.call(b)}
+ try{if(typeof voUnlock==="function")voUnlock()}catch(e){}
+ if(!a.paused&&a.currentTime>0){a.onended=go;setTimeout(go,9000);return}
+ try{a.currentTime=0;var p=a.play();a.onended=go;setTimeout(go,9000);if(p&&p.catch)p.catch(go)}catch(e){go()}},true);}
+})();</script>
 <a id="clFix" href="https://www.lotuseurope.net/clasico.html" target="_top" rel="noopener">Sitio clásico</a>
 <style>#clFix{display:none}@media(min-width:761px){#clasica{display:none}#clFix{position:fixed;right:16px;bottom:86px;z-index:30;display:flex;align-items:center;height:44px;padding:0 18px;border-radius:22px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.75);color:#fff;font:700 15px "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(4px);transition:bottom .25s ease}#clFix:hover{background:rgba(255,255,255,.15)}#clFix:focus-visible{outline:3px solid #ffd400;outline-offset:2px}}</style>
 <a id="waFix" href="https://wa.me/529842022271?text=Hola%2C%20vengo%20de%20la%20f%C3%A1brica%20virtual%20de%20Valeon" target="_blank" rel="noopener" aria-label="WhatsApp Valeon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg><span>WhatsApp</span></a>
