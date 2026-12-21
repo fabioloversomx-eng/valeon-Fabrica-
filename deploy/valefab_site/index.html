@@ -370,7 +370,7 @@ function pedirTel(d){
    <label class="opt"><input type="radio" name="pref" value="cotizacion" checked> ${tr('Ver mi cotización ahora','See my quote now')}</label>
    <label class="opt"><input type="radio" name="pref" value="llamada"> ${tr('Que me llamen y agendar la visita técnica gratis','Get a call and book the free technical visit')}</label>
    ${cuandoHTML('tcuando')}
-   <label for="tcod">${tr('Código de descuento (opcional)','Discount code (optional)')}</label><input id="tcod" type="text" autocapitalize="characters" value="${esc(CODIGO)}">
+   <label for="tcod">${tr('Código promocional (opcional)','Promo code (optional)')}</label><input id="tcod" type="text" autocapitalize="characters" value="${esc(CODIGO)}">
    <div class="err" id="telerr" hidden></div>
    <button class="btn btn-y" id="telok" type="button">${tr('Continuar','Continue')}</button>`;
   $('photoBtn').after(w);w.querySelectorAll('input').forEach(enfoca);const sync=()=>{$('tcuando').hidden=w.querySelector('input[name=pref]:checked').value!=='llamada'};w.querySelectorAll('input[name=pref]').forEach(r=>r.onchange=sync);sync();
@@ -394,7 +394,7 @@ function leadForm(){track('formulario');
    <input name="telefono" type="tel" placeholder="${tr('WhatsApp (10 dígitos)','WhatsApp number')}" required inputmode="tel" value="${esc(Q.tel||'')}">
    <input name="email" type="email" placeholder="${tr('Correo (opcional)','Email (optional)')}">
    ${cuandoHTML('lcuando')}
-   <label>${tr('Código de descuento (opcional)','Discount code (optional)')}</label><input name="codigo" autocapitalize="characters" value="${esc(Q.codigo||CODIGO)}">
+   <label>${tr('Código promocional (opcional)','Promo code (optional)')}</label><input name="codigo" autocapitalize="characters" value="${esc(Q.codigo||CODIGO)}">
    <button class="btn btn-g" type="submit">${tr('Enviar','Send')}</button><div class="msg"></div>`;
   $('lead').after(f);$('lead').hidden=true;
   f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));d.cuando=cuandoVal('lcuando');d.codigo=limpiaCod(d.codigo);const m=f.querySelector('.msg'),b=f.querySelector('button');
