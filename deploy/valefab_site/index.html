@@ -148,6 +148,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06101f;font:16px/1.5 
 // ===== Idioma (ES por defecto, EN con ?lang=en) =====
 const LANG=(()=>{try{const u=new URLSearchParams(location.search).get('lang');if(u==='en'||u==='es'){try{localStorage.setItem('vf_lang',u)}catch(e){}return u}return localStorage.getItem('vf_lang')==='en'?'en':'es'}catch(e){return 'es'}})();
 const EN=LANG==='en';const tr=(es,en)=>EN?en:es;
+function limpiaCod0(x){let c=String(x||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);if(/^\d{3,4}$/.test(c))c='VALEFAB'+c;return c}
+const CODIGO=(()=>{try{const u=limpiaCod0(new URLSearchParams(location.search).get('codigo'));if(u){try{localStorage.setItem('vf_codigo',u)}catch(e){}return u}return localStorage.getItem('vf_codigo')||''}catch(e){return ''}})();
+const limpiaCod=x=>{let c=String(x||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);if(/^\d{3,4}$/.test(c))c='VALEFAB'+c;return c};
 (function(){
   const a=document.getElementById('lang');
   if(!EN)return;
@@ -367,6 +370,7 @@ function pedirTel(d){
    <label class="opt"><input type="radio" name="pref" value="cotizacion" checked> ${tr('Ver mi cotización ahora','See my quote now')}</label>
    <label class="opt"><input type="radio" name="pref" value="llamada"> ${tr('Que me llamen y agendar la visita técnica gratis','Get a call and book the free technical visit')}</label>
    ${cuandoHTML('tcuando')}
+   <label for="tcod">${tr('Código de descuento (opcional)','Discount code (optional)')}</label><input id="tcod" type="text" autocapitalize="characters" placeholder="${tr('Ej. VALEFAB101 (viene en su tarjeta Valefab)','e.g. VALEFAB101 (on your Valefab card)')}" value="${esc(CODIGO)}">
    <div class="err" id="telerr" hidden></div>
    <button class="btn btn-y" id="telok" type="button">${tr('Continuar','Continue')}</button>`;
   $('photoBtn').after(w);w.querySelectorAll('input').forEach(enfoca);const sync=()=>{$('tcuando').hidden=w.querySelector('input[name=pref]:checked').value!=='llamada'};w.querySelectorAll('input[name=pref]').forEach(r=>r.onchange=sync);sync();
@@ -374,7 +378,7 @@ function pedirTel(d){
   const go=()=>{const t=$('tel').value.replace(/\D/g,''),nm=$('tnom').value.trim();
     if(nm.length<2){$('telerr').textContent=tr('Escriba su nombre.','Please type your name.');$('telerr').hidden=false;$('tnom').focus();return}
     if(t.length<10){$('telerr').textContent=tr('Escriba su WhatsApp a 10 dígitos.','Please type your WhatsApp number (at least 10 digits).');$('telerr').hidden=false;$('tel').focus();return}
-    track('telefono');const pref=(w.querySelector('input[name=pref]:checked')||{}).value||'cotizacion';if(pref==='llamada')track('agenda');cotizar({kwhMax:d.kwhMax,days:60,pay:d.pago||0,nombre:nm,tarifa:d.tarifa||'',telefono:t,pref,cuando:pref==='llamada'?cuandoVal('tcuando'):''})};
+    track('telefono');const pref=(w.querySelector('input[name=pref]:checked')||{}).value||'cotizacion';if(pref==='llamada')track('agenda');cotizar({kwhMax:d.kwhMax,days:60,pay:d.pago||0,nombre:nm,tarifa:d.tarifa||'',telefono:t,pref,cuando:pref==='llamada'?cuandoVal('tcuando'):'',codigo:limpiaCod($('tcod').value)})};
   $('telok').onclick=go;$('tel').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
   setTimeout(()=>($('tnom').value?$('tel'):$('tnom')).focus(),50);verBtn('telok');
 }
@@ -390,14 +394,15 @@ function leadForm(){track('formulario');
    <input name="telefono" type="tel" placeholder="${tr('WhatsApp (10 dígitos)','WhatsApp number')}" required inputmode="tel" value="${esc(Q.tel||'')}">
    <input name="email" type="email" placeholder="${tr('Correo (opcional)','Email (optional)')}">
    ${cuandoHTML('lcuando')}
+   <input name="codigo" autocapitalize="characters" placeholder="${tr('Código de descuento (opcional)','Discount code (optional)')}" value="${esc(Q.codigo||CODIGO)}">
    <button class="btn btn-g" type="submit">${tr('Enviar','Send')}</button><div class="msg"></div>`;
   $('lead').after(f);$('lead').hidden=true;
-  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));d.cuando=cuandoVal('lcuando');const m=f.querySelector('.msg'),b=f.querySelector('button');
+  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));d.cuando=cuandoVal('lcuando');d.codigo=limpiaCod(d.codigo);const m=f.querySelector('.msg'),b=f.querySelector('button');
     if((d.telefono||'').replace(/\D/g,'').length<10){m.className='msg err';m.textContent=tr('Escriba su WhatsApp a 10 dígitos.','Please type your WhatsApp number (at least 10 digits).');return}
     b.disabled=true;b.textContent=tr('Enviando…','Sending…');
     const paq=Q.big?'más de 50 paneles (a la medida)':`${Q.n} paneles, ${Q.kwp.toFixed(2)} kW, ${mxn(Q.priceIva)} con IVA`;
     try{gtag('event','generate_lead',{origen:'valefab.mx',idioma:LANG});}catch(e){}
-    try{await fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:'Pidió llamada / visita desde valefab.mx: '+cuandoVal('lcuando')+(EN?' · CLIENTE EN INGLÉS: escribirle en inglés':''),origen:'valefab.mx'+(EN?' (inglés)':''),idioma:LANG})});
+    try{await fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:'Pidió llamada / visita desde valefab.mx: '+cuandoVal('lcuando')+(d.codigo?' · CÓDIGO: '+d.codigo:'')+(EN?' · CLIENTE EN INGLÉS: escribirle en inglés':''),origen:'valefab.mx'+(EN?' (inglés)':''),idioma:LANG})});
       track('lead');f.innerHTML='<div class="ok">'+tr('✅ ¡Listo! Johana le escribe por WhatsApp muy pronto.','✅ Done! Johana will message you on WhatsApp very soon.')+'</div>';
     }catch(_){b.disabled=false;b.textContent=tr('Enviar','Send');m.className='msg err';m.innerHTML=tr('No se pudo enviar. Escríbanos directo por','It could not be sent. Message us directly on')+' <a href="https://wa.me/'+WA+'">WhatsApp</a>.'}
   };
@@ -406,17 +411,17 @@ function leadForm(){track('formulario');
 const PAGO=tr('¿La quiere descargar? Puede pagar con un 70 % de anticipo y el resto al terminar la instalación. Y si prefiere pagar en mensualidades, también tenemos financiamiento: escríbanos o llámenos por WhatsApp y le explicamos todo.','Would you like to download it? You can pay a 70% deposit and the rest when the installation is finished. And if you prefer monthly payments, we also offer financing: message or call us on WhatsApp and we\'ll explain everything.');
 const LOC=EN?'en-US':'es-MX';
 function invTxt(kw){const need=kw*1.2;if(need<=15)return (INVS.find(x=>x>=need)||15)+' kW';return '2 × '+(INVS.find(x=>x>=need/2)||15)+' kW'}
-async function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa='',telefono='',pref='',cuando=''}){track('cotizacion');
+async function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa='',telefono='',pref='',cuando='',codigo=''}){track('cotizacion');codigo=limpiaCod(codigo);if(codigo)track('codigo');
   card(null);acts([]);
   const kw=kwhMax/days/SUN, raw=Math.ceil(kw*1000/PANEL), n=Math.max(4,raw+(raw%2));
   const now=new Date(), until=new Date(now.getTime()+VALID*864e5);
   const num='VF-'+now.toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900)+100);
-  Q={n,big:n>50,kwhMax,pay,nombre,tarifa,tel:telefono,pref,cuando,num,fecha:now.toLocaleDateString(LOC),hasta:until.toLocaleDateString(LOC)};
+  Q={n,big:n>50,kwhMax,pay,nombre,tarifa,tel:telefono,pref,cuando,codigo,num,fecha:now.toLocaleDateString(LOC),hasta:until.toLocaleDateString(LOC)};
   if(!Q.big){Q.kwp=n*PANEL/1000;Q.price=KITS[n];Q.priceIva=Q.price*IVA;Q.inv=invTxt(Q.kwp);Q.prod=Q.kwp*SUN*60;Q.years=pay>0?Q.priceIva/(pay*6):0}
-  try{const body=JSON.stringify({num:Q.num,nombre:Q.nombre||'',telefono:Q.tel||'',idioma:LANG,fuente:FUENTE,kwh:Math.round(kwhMax),pago:Math.round(pay)||null,tarifa:tarifa,paneles:Q.big?null:n,kw:Q.kwp||null,inversor:Q.inv||'',precio:Q.priceIva?Math.round(Q.priceIva):null,anios:Q.years?Math.round(Q.years*10)/10:null,medida:Q.big,prefiere:Q.pref||'',cuando:Q.cuando||''});if(navigator.sendBeacon)navigator.sendBeacon('/cotizaciones.php',new Blob([body],{type:'text/plain'}));else fetch('/cotizaciones.php',{method:'POST',body,keepalive:true})}catch(e){}
+  try{const body=JSON.stringify({num:Q.num,nombre:Q.nombre||'',telefono:Q.tel||'',idioma:LANG,fuente:FUENTE,kwh:Math.round(kwhMax),pago:Math.round(pay)||null,tarifa:tarifa,paneles:Q.big?null:n,kw:Q.kwp||null,inversor:Q.inv||'',precio:Q.priceIva?Math.round(Q.priceIva):null,anios:Q.years?Math.round(Q.years*10)/10:null,medida:Q.big,prefiere:Q.pref||'',cuando:Q.cuando||'',codigo:Q.codigo||''});if(navigator.sendBeacon)navigator.sendBeacon('/cotizaciones.php',new Blob([body],{type:'text/plain'}));else fetch('/cotizaciones.php',{method:'POST',body,keepalive:true})}catch(e){}
   if(Q.tel){try{gtag('event','generate_lead',{origen:'valefab.mx',idioma:LANG,fuente:'recibo_pdf'});}catch(e){}
     const paq=Q.big?'más de 50 paneles (a la medida)':`${Q.n} paneles, ${Q.kwp.toFixed(2)} kW, ${mxn(Q.priceIva)} con IVA`;
-    try{fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({nombre:Q.nombre||'',telefono:Q.tel,email:'',importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:(Q.pref==='llamada'?'Subió su recibo CFE en valefab.mx y PIDE LLAMADA / VISITA: '+Q.cuando:'Subió su recibo CFE en valefab.mx y vio su cotización: escribirle por WhatsApp')+(EN?' · CLIENTE EN INGLÉS: escribirle en inglés':''),origen:'valefab.mx – recibo PDF'+(EN?' (inglés)':''),idioma:LANG})}).then(()=>track('lead')).catch(()=>{})}catch(e){}}
+    try{fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({nombre:Q.nombre||'',telefono:Q.tel,email:'',importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:(Q.pref==='llamada'?'Subió su recibo CFE en valefab.mx y PIDE LLAMADA / VISITA: '+Q.cuando:'Subió su recibo CFE en valefab.mx y vio su cotización: escribirle por WhatsApp')+(Q.codigo?' · CÓDIGO: '+Q.codigo:'')+(EN?' · CLIENTE EN INGLÉS: escribirle en inglés':''),origen:'valefab.mx – recibo PDF'+(EN?' (inglés)':''),idioma:LANG})}).then(()=>track('lead')).catch(()=>{})}catch(e){}}
   await say(Q.pref==='llamada'?tr('¡Perfecto! Le llamamos '+Q.cuando+' para agendar su visita técnica gratis. Mientras, aquí está su cotización.','Perfect! We will call you '+Q.cuando+' to book your free technical visit. Meanwhile, here is your quote.'):tr('Listo, ya revisé su recibo. Aquí está su cotización.','Done, I\'ve checked your bill. Here is your quote.'),'cotiz');
   render();say(PAGO,'pago');
 }
