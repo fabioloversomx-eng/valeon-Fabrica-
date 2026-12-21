@@ -44,6 +44,8 @@ $r = [
   'precio'  => $num($in['precio'] ?? null),
   'anios'   => $num($in['anios'] ?? null),
   'medida'  => !empty($in['medida']),
+  'prefiere'=> (($in['prefiere'] ?? '') === 'llamada') ? 'llamada' : 'cotizacion',
+  'cuando'  => substr(trim(preg_replace('/[^\p{L}0-9 .\/()·:,-]/u', '', (string)($in['cuando'] ?? ''))), 0, 60),
 ];
 file_put_contents($file, json_encode($r, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
 http_response_code(204);
