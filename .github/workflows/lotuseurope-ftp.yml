@@ -1,0 +1,27 @@
+name: lotuseurope.net – pubblicazione FTP Aruba
+on:
+  push:
+    branches: [aruba-deploy]
+    paths: [index.html]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Controllo sintassi JavaScript
+        run: |
+          node -e "const s=require('fs').readFileSync('index.html','utf8');const m=[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)];for(const x of m){new Function(x[1])}console.log('script ok',m.length)"
+      - name: Carica index.html su Aruba (con backup)
+        env:
+          FTP_USER: 2989965@aruba.it
+          FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          OPT="set ftp:ssl-allow yes; set ssl:verify-certificate no; set net:max-retries 2; set net:timeout 20"
+          lftp -u "$FTP_USER,$FTP_PASSWORD" ftp.lotuseurope.net -e "$OPT; cls -1; bye" | tee root.txt
+          DIR=.
+          if grep -qx "www.lotuseurope.net/\?" root.txt; then DIR=www.lotuseurope.net; fi
+          echo "Cartella del sito: $DIR"
+          STAMP=$(date -u +%Y%m%d_%H%M)
+          lftp -u "$FTP_USER,$FTP_PASSWORD" ftp.lotuseurope.net -e "$OPT; cd $DIR; get index.html -o old_index.html; put old_index.html -o index_backup_$STAMP.html; put index.html -o index.html; cls -l index.html index_backup_$STAMP.html; bye"
