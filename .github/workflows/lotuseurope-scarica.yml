@@ -1,0 +1,17 @@
+name: lotuseurope.net – scarica pagine dal server
+on: workflow_dispatch
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica i file html dal server
+        env:
+          FTP_USER: 2989965@aruba.it
+          FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          sudo apt-get install -y lftp >/dev/null
+          mkdir sito
+          lftp -u "$FTP_USER,$FTP_PASSWORD" ftp.lotuseurope.net -e "set ftp:ssl-allow yes; set ssl:verify-certificate no; cd www.lotuseurope.net; cls -l; mget -O sito *.html *.xml *.txt; bye"
+          ls -la sito
+      - uses: actions/upload-artifact@v4
+        with: {name: sito, path: sito}
