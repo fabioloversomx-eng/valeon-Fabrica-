@@ -26,7 +26,7 @@ jobs:
             lftp -u "$FTP_USER,$FTP_PASSWORD" ftp.lotuseurope.net -e "$OPT; cd $DIR; cls -l *.html; bye" > remoto.txt
             ERR=0
             for f in index.html seo/*.html; do
-              b=$(basename "$f"); L=$(stat -c%s "$f"); R=$(awk -v n="$b" '$NF==n{print $5}' remoto.txt)
+              b=$(basename "$f"); L=$(stat -c%s "$f"); R=$(awk -v n="$b" '$NF==n{print $4}' remoto.txt)
               echo "tentativo $tent: $b locale=$L server=$R"; [ "$L" = "$R" ] || ERR=1
             done
             [ $ERR = 0 ] && exit 0
