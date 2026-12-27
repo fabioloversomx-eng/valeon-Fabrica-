@@ -109,6 +109,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06101f;font:16px/1.5 
 #sub .who.cli{color:#9fd3ff}
 #lang{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:13;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(6,16,31,.55);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(8px);color:#fff;font:700 14px Inter,sans-serif;text-decoration:none;text-shadow:none}
 #lang:hover{background:rgba(6,16,31,.8)}#lang:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+#telw .telrow{display:flex;gap:6px}#telw .telrow select{flex:0 0 auto;max-width:46%}#telw .telrow input{flex:1;min-width:0}
 @media(max-width:760px){#card{top:68px}body.form #card{max-height:calc(100% - 84px)}body.form #sub{display:none}#card #calc,#card #telok{position:sticky;bottom:-8px;z-index:2;box-shadow:0 -10px 14px 6px #fff}}
 </style>
 </head>
@@ -306,7 +307,7 @@ async function recibo(skipLine){track('cotizar');
   if(photo){$('photoBtn').onclick=()=>$('file').click();$('manBtn').onclick=()=>{$('man').hidden=false;$('manBtn').hidden=true;verBtn('calc')};$('file').onchange=leer}
   ['kwh','pay','nom'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('calc').click()}}));
   $('calc').onclick=()=>{const k=parseFloat($('kwh').value);if(!(k>0)){$('kwh').focus();return}track('datos_manual');FUENTE='manual';
-    cotizar({kwhMax:k,pay:parseFloat($('pay').value)||0,nombre:$('nom').value.trim(),tarifa:''})};
+    pedirTel({kwhMax:k,pago:parseFloat($('pay').value)||0,nombre:$('nom').value.trim(),tarifa:''})};
 }
 const MES={ENE:0,FEB:1,MAR:2,ABR:3,MAY:4,JUN:5,JUL:6,AGO:7,SEP:8,OCT:9,NOV:10,DIC:11};
 function dt(d,m,y){return new Date(2000+ +y,MES[m],+d)}
@@ -359,25 +360,27 @@ async function leer(e){
 function diasOpc(){const o=[];const d=new Date();for(let i=0;o.length<6&&i<10;i++){const x=new Date(d.getTime()+i*864e5);if(x.getDay()===0)continue;const lbl=i===0?tr('Hoy','Today'):i===1?tr('Mañana','Tomorrow'):x.toLocaleDateString(EN?'en-US':'es-MX',{weekday:'long',day:'numeric',month:'numeric'});o.push(lbl)}return o}
 function cuandoHTML(id){return `<div class="cuando" id="${id}"><label>${tr('¿Qué día?','Which day?')}</label><select class="cdia">${diasOpc().map(x=>`<option>${esc(x)}</option>`).join('')}</select><label>${tr('¿A qué hora?','What time?')}</label><select class="chora"><option>${tr('Mañana (9 a 12)','Morning (9–12)')}</option><option>${tr('Mediodía (12 a 3)','Midday (12–3)')}</option><option>${tr('Tarde (3 a 6)','Afternoon (3–6)')}</option></select></div>`}
 function cuandoVal(id){const w=$(id);if(!w)return '';return w.querySelector('.cdia').value+' · '+w.querySelector('.chora').value}
-// ===== WhatsApp del cliente después de leer el PDF de CFE =====
+const PREFS=[['52','🇲🇽 México'],['1','🇺🇸 EE.UU. / Canadá'],['39','🇮🇹 Italia'],['34','🇪🇸 España'],['33','🇫🇷 Francia'],['49','🇩🇪 Alemania'],['44','🇬🇧 Reino Unido'],['41','🇨🇭 Suiza'],['31','🇳🇱 Países Bajos'],['54','🇦🇷 Argentina'],['55','🇧🇷 Brasil'],['56','🇨🇱 Chile'],['57','🇨🇴 Colombia'],['51','🇵🇪 Perú'],['58','🇻🇪 Venezuela'],['502','🇬🇹 Guatemala'],['501','🇧🇿 Belice'],['53','🇨🇺 Cuba'],['7','🇷🇺 Rusia'],['86','🇨🇳 China']];
+// ===== WhatsApp del cliente después de leer el recibo o los datos =====
 function pedirTel(d){
+  if($('telw'))$('telw').remove();
   $('photoBtn').hidden=true;$('manBtn').hidden=true;$('man').hidden=true;$('err').hidden=true;$('prev').hidden=true;
   const w=document.createElement('div');w.id='telw';
-  w.innerHTML=`<p><b>${tr('¡Listo, ya leí su recibo!','Done, I read your bill!')}</b> ${tr('¿A nombre de quién y a qué WhatsApp le enviamos su cotización?','Whose name and which WhatsApp number should we send your quote to?')}</p>
+  w.innerHTML=`<p><b>${tr('¡Su cotización está lista!','Your quote is ready!')}</b> ${tr('¿A nombre de quién y a qué WhatsApp se la mando?','Whose name and which WhatsApp number should I send it to?')}</p>
    <label for="tnom">${tr('Su nombre','Your name')}</label><input id="tnom" type="text" autocomplete="name" value="${esc(tit(d.nombre||''))}">
-   <label for="tel">${tr('Su WhatsApp (10 dígitos)','Your WhatsApp number')}</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="${tr('Ej. 984 123 4567','e.g. 984 123 4567')}">
+   <label for="tel">${tr('Su WhatsApp','Your WhatsApp number')}</label><div class="telrow"><select id="tpre" aria-label="${tr('Prefijo del país','Country code')}">${PREFS.map(([c,n])=>`<option value="${c}"${c==='52'?' selected':''}>${n.split(" ")[0]} +${c} ${n.split(" ").slice(1).join(" ")}</option>`).join('')}</select><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="${tr('Ej. 984 123 4567','e.g. 984 123 4567')}"></div>
    <p class="pref"><b>${tr('¿Qué prefiere?','What would you prefer?')}</b></p>
-   <label class="opt"><input type="radio" name="pref" value="cotizacion" checked> ${tr('Ver mi cotización ahora','See my quote now')}</label>
+   <label class="opt"><input type="radio" name="pref" value="cotizacion" checked> ${tr('Mándenme la cotización por WhatsApp','Send me the quote on WhatsApp')}</label>
    <label class="opt"><input type="radio" name="pref" value="llamada"> ${tr('Que me llamen y agendar la visita técnica gratis','Get a call and book the free technical visit')}</label>
    ${cuandoHTML('tcuando')}
    <label for="tcod">${tr('Código promocional (opcional)','Promo code (optional)')}</label><input id="tcod" type="text" autocapitalize="characters" value="${esc(CODIGO)}">
    <div class="err" id="telerr" hidden></div>
    <button class="btn btn-y" id="telok" type="button">${tr('Continuar','Continue')}</button>`;
   $('photoBtn').after(w);w.querySelectorAll('input').forEach(enfoca);const sync=()=>{$('tcuando').hidden=w.querySelector('input[name=pref]:checked').value!=='llamada'};w.querySelectorAll('input[name=pref]').forEach(r=>r.onchange=sync);sync();
-  say(tr('Ya leí su recibo. Déjeme su nombre y su WhatsApp y le muestro su cotización.','I\'ve read your bill. Leave me your name and WhatsApp and I\'ll show you your quote.'),'revisar');
-  const go=()=>{const t=$('tel').value.replace(/\D/g,''),nm=$('tnom').value.trim();
+  say(tr('Su cotización está lista. ¿A qué número de WhatsApp se la mando?','Your quote is ready. Which WhatsApp number should I send it to?'),'revisar');
+  const go=()=>{const pre=$('tpre').value,num=$('tel').value.replace(/\D/g,''),nm=$('tnom').value.trim(),mx=pre==='52',t=mx?num:'+'+pre+' '+num;
     if(nm.length<2){$('telerr').textContent=tr('Escriba su nombre.','Please type your name.');$('telerr').hidden=false;$('tnom').focus();return}
-    if(t.length<10){$('telerr').textContent=tr('Escriba su WhatsApp a 10 dígitos.','Please type your WhatsApp number (at least 10 digits).');$('telerr').hidden=false;$('tel').focus();return}
+    if(mx?num.length!==10:num.length<6){$('telerr').textContent=(mx?tr('Escriba su WhatsApp a 10 dígitos.','Please type your 10-digit WhatsApp number.'):tr('Escriba su número completo, sin el prefijo.','Please type your full number, without the country code.'));$('telerr').hidden=false;$('tel').focus();return}
     track('telefono');const pref=(w.querySelector('input[name=pref]:checked')||{}).value||'cotizacion';if(pref==='llamada')track('agenda');cotizar({kwhMax:d.kwhMax,days:60,pay:d.pago||0,nombre:nm,tarifa:d.tarifa||'',telefono:t,pref,cuando:pref==='llamada'?cuandoVal('tcuando'):'',codigo:limpiaCod($('tcod').value)})};
   $('telok').onclick=go;$('tel').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
   setTimeout(()=>($('tnom').value?$('tel'):$('tnom')).focus(),50);verBtn('telok');
@@ -421,8 +424,12 @@ async function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa='',telefono='',pre
   try{const body=JSON.stringify({num:Q.num,nombre:Q.nombre||'',telefono:Q.tel||'',idioma:LANG,fuente:FUENTE,kwh:Math.round(kwhMax),pago:Math.round(pay)||null,tarifa:tarifa,paneles:Q.big?null:n,kw:Q.kwp||null,inversor:Q.inv||'',precio:Q.priceIva?Math.round(Q.priceIva):null,anios:Q.years?Math.round(Q.years*10)/10:null,medida:Q.big,prefiere:Q.pref||'',cuando:Q.cuando||'',codigo:Q.codigo||''});if(navigator.sendBeacon)navigator.sendBeacon('/cotizaciones.php',new Blob([body],{type:'text/plain'}));else fetch('/cotizaciones.php',{method:'POST',body,keepalive:true})}catch(e){}
   if(Q.tel){try{gtag('event','generate_lead',{origen:'valefab.mx',idioma:LANG,fuente:'recibo_pdf'});}catch(e){}
     const paq=Q.big?'más de 50 paneles (a la medida)':`${Q.n} paneles, ${Q.kwp.toFixed(2)} kW, ${mxn(Q.priceIva)} con IVA`;
-    try{fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({nombre:Q.nombre||'',telefono:Q.tel,email:'',importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:(Q.pref==='llamada'?'Subió su recibo CFE en valefab.mx y PIDE LLAMADA / VISITA: '+Q.cuando:'Subió su recibo CFE en valefab.mx y vio su cotización: escribirle por WhatsApp')+(Q.codigo?' · CÓDIGO: '+Q.codigo:'')+(EN?' · CLIENTE EN INGLÉS: escribirle en inglés':''),origen:'valefab.mx – recibo PDF'+(EN?' (inglés)':''),idioma:LANG})}).then(()=>track('lead')).catch(()=>{})}catch(e){}}
-  await say(Q.pref==='llamada'?tr('¡Perfecto! Le llamamos '+Q.cuando+' para agendar su visita técnica gratis. Mientras, aquí está su cotización.','Perfect! We will call you '+Q.cuando+' to book your free technical visit. Meanwhile, here is your quote.'):tr('Listo, ya revisé su recibo. Aquí está su cotización.','Done, I\'ve checked your bill. Here is your quote.'),'cotiz');
+    try{fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({nombre:Q.nombre||'',telefono:Q.tel,email:'',importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:(Q.pref==='llamada'?'Pidió cotización en valefab.mx y PIDE LLAMADA / VISITA: '+Q.cuando:'Pidió cotización en valefab.mx (NO la vio en pantalla): MANDARLE LA COTIZACIÓN POR WHATSAPP')+(Q.codigo?' · CÓDIGO: '+Q.codigo:'')+(EN?' · CLIENTE EN INGLÉS: escribirle en inglés':''),origen:'valefab.mx – '+(FUENTE==='pdf'?'recibo PDF':'datos a mano')+(EN?' (inglés)':''),idioma:LANG})}).then(()=>track('lead')).catch(()=>{})}catch(e){}}
+  if(Q.tel){const w=$('telw');if(w)w.remove();
+    card(`<div class="ok" id="enviada"><b>${tr('✅ ¡Listo, '+esc(Q.nombre||'')+'!','✅ Done, '+esc(Q.nombre||'')+'!')}</b><br>${tr('Le mandamos su cotización '+Q.num+' por WhatsApp al '+esc(Q.tel)+' en unos minutos.','We will send your quote '+Q.num+' to your WhatsApp '+esc(Q.tel)+' in a few minutes.')}</div>`);
+    acts([[tr('💬 Escribir por WhatsApp','💬 Message on WhatsApp'),()=>{track('whatsapp');open('https://wa.me/'+WA,'_blank')}],[tr('¿Cómo funciona?','How does it work?'),()=>como(0),'btn btn-o']]);
+    say(Q.pref==='llamada'?tr('¡Perfecto! Le llamamos '+Q.cuando+' y le mandamos su cotización por WhatsApp.','Perfect! We will call you '+Q.cuando+' and send your quote on WhatsApp.'):tr('¡Listo! En unos minutos le llega su cotización por WhatsApp.','Done! Your quote will reach your WhatsApp in a few minutes.'),'cotiz');return}
+  await say(tr('Listo, ya revisé su recibo. Aquí está su cotización.','Done, I\'ve checked your bill. Here is your quote.'),'cotiz');
   render();say(PAGO,'pago');
 }
 function render(){

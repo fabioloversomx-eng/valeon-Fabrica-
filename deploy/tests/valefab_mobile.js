@@ -43,10 +43,18 @@ async function start(browser, phone) {
   await page.locator('#card').waitFor({ state: 'visible' });
   return { ctx, page, errs };
 }
+async function dejaWhatsApp(page, what, nombre = true) {
+  if (nombre) { await tap(page, page.locator('#tnom'), `Campo nombre (${what})`); await page.keyboard.type('Juan Prueba'); }
+  await tap(page, page.locator('#tel'), `Campo WhatsApp (${what})`);
+  await page.keyboard.type('9840000000');
+  await tap(page, page.locator('#telok'), `Botón Continuar (${what})`);
+}
+// Desde el 27/12 (Fabio): el precio NO se ve en pantalla; se pide el WhatsApp y se manda por ahí
 async function expectQuote(page, what) {
-  await page.locator('#quote').waitFor({ state: 'visible', timeout: 15000 });
-  const t = await page.locator('#quote').innerText();
-  if (!/\$\s?[\d,.]+/.test(t)) throw new Error(`${what}: la cotización no muestra precio`);
+  await page.locator('#enviada').waitFor({ state: 'visible', timeout: 15000 });
+  if (await page.locator('#quote').isVisible()) throw new Error(`${what}: se ve la cotización en pantalla`);
+  const t = await page.locator('#enviada').innerText();
+  if (!/VF-\d+-\d+/.test(t) || !/9840000000/.test(t)) throw new Error(`${what}: falta el aviso de envío por WhatsApp`);
 }
 
 const FLOWS = {
@@ -55,6 +63,7 @@ const FLOWS = {
     await tap(page, page.locator('#kwh'), 'Campo kWh');
     await page.keyboard.type('611');
     await tap(page, page.locator('#calc'), 'Botón Ver mi cotización (datos a mano)');
+    await dejaWhatsApp(page, 'datos a mano');
     await expectQuote(page, 'Datos a mano');
   },
   async foto(page) {
@@ -62,6 +71,7 @@ const FLOWS = {
     await tap(page, page.locator('#kwh'), 'Campo kWh (foto)');
     await page.keyboard.type('1500');
     await tap(page, page.locator('#calc'), 'Botón Ver mi cotización (foto)');
+    await dejaWhatsApp(page, 'foto');
     await expectQuote(page, 'Foto');
   },
   async pdf(page) {
@@ -94,5 +104,5 @@ const FLOWS = {
   }
   await browser.close();
   if (fails.length) { console.log('\n' + fails.length + ' recorrido(s) fallaron'); process.exit(1); }
-  console.log('\nTodos los recorridos llegan al precio.');
+  console.log('\nTodos los recorridos llegan a la cotización enviada por WhatsApp.');
 })();
