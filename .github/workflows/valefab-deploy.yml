@@ -53,6 +53,12 @@ jobs:
           P: ${{ secrets.FTP_PASSWORD }}
         run: |
           if [ -z "$P" ]; then echo "Falta el secreto FTP_PASSWORD: no se publica."; echo "ok=no" >> "$GITHUB_OUTPUT"; else echo "ok=si" >> "$GITHUB_OUTPUT"; fi
+      - name: Llave de Claude para leer recibos (secreto ANTHROPIC_API_KEY, nunca en el repositorio)
+        if: steps.chk.outputs.ok == 'si'
+        env:
+          K: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$K" ]; then printf '<?php define("VF_ANTHROPIC_KEY", %s);\n' "$(php -r 'echo var_export(getenv("K"), true);')" > deploy/valefab_site/_vf_secret.php; echo "Llave lista."; else echo "Sin ANTHROPIC_API_KEY: los recibos van a la Oficina sin leer."; fi
       - name: Subir archivos que cambiaron (no borra nada del servidor)
         if: steps.chk.outputs.ok == 'si'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5

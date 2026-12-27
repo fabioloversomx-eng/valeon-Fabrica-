@@ -58,19 +58,11 @@ async function expectQuote(page, what) {
 }
 
 const FLOWS = {
-  async manual(page) {
-    await tap(page, page.locator('#manBtn'), 'Botón escribir mis datos');
-    await tap(page, page.locator('#kwh'), 'Campo kWh');
-    await page.keyboard.type('611');
-    await tap(page, page.locator('#calc'), 'Botón Ver mi cotización (datos a mano)');
-    await dejaWhatsApp(page, 'datos a mano');
-    await expectQuote(page, 'Datos a mano');
-  },
   async foto(page) {
+    // Sin datos a mano (Fabio 27/12): se sube la foto y, si no se puede leer, igual se pide el WhatsApp y va a la Oficina
+    if (await page.locator('#manBtn').isVisible()) throw new Error('Foto: todavía se ve el botón de datos a mano');
     await page.locator('#file').setInputFiles({ name: 'recibo.png', mimeType: 'image/png', buffer: PNG });
-    await tap(page, page.locator('#kwh'), 'Campo kWh (foto)');
-    await page.keyboard.type('1500');
-    await tap(page, page.locator('#calc'), 'Botón Ver mi cotización (foto)');
+    await page.locator('#telw').waitFor({ state: 'visible', timeout: 20000 });
     await dejaWhatsApp(page, 'foto');
     await expectQuote(page, 'Foto');
   },

@@ -296,7 +296,7 @@ async function recibo(skipLine){track('cotizar');
   if(skipLine!==true){cancel();card(null);acts([]);await say(tr('Perfecto. Tómele una foto a su recibo de luz de CFE, por delante, donde viene la gráfica de su consumo. En un minuto le digo cuánto le costaría.','Perfect. Take a photo of the front of your CFE electricity bill, where your consumption chart is. In one minute I\'ll tell you how much it would cost.'),'foto')}
   const photo=true;
   card(`<div class="ico">📷</div><h2>${tr('Su recibo de CFE','Your CFE bill')}</h2>
-   ${photo?`<p>${tr('Suba el recibo digital de CFE (el PDF que le llega por correo o de la app CFE Contigo), o una foto del recibo completo.','Upload your digital CFE bill (the PDF you receive by email or from the CFE Contigo app), or a photo of the whole bill.')}</p><input type="file" id="file" accept="application/pdf,image/*" hidden><button class="btn btn-y" id="photoBtn" type="button">${tr('📄 Subir mi recibo (PDF o foto)','📄 Upload my bill (PDF or photo)')}</button><img id="prev" hidden alt=""><div class="err" id="err" hidden></div><button class="btn btn-o" style="background:#f4f6f9;color:#0b2545;border:0" id="manBtn" type="button">${tr('No tengo el recibo: escribir mis datos','I don\'t have my bill: type my details')}</button>`:'<p>'+tr('Escriba los datos de su recibo.','Type the details from your bill.')+'</p>'}
+   ${photo?`<p>${tr('Suba el recibo digital de CFE (el PDF que le llega por correo o de la app CFE Contigo), o una foto del recibo completo.','Upload your digital CFE bill (the PDF you receive by email or from the CFE Contigo app), or a photo of the whole bill.')}</p><input type="file" id="file" accept="application/pdf,image/*" hidden><button class="btn btn-y" id="photoBtn" type="button">${tr('📄 Subir mi recibo (PDF o foto)','📄 Upload my bill (PDF or photo)')}</button><img id="prev" hidden alt=""><div class="err" id="err" hidden></div><button class="btn btn-o" style="background:#f4f6f9;color:#0b2545;border:0" id="manBtn" type="button" hidden>${tr('No tengo el recibo: escribir mis datos','I don\'t have my bill: type my details')}</button>`:'<p>'+tr('Escriba los datos de su recibo.','Type the details from your bill.')+'</p>'}
    <div id="man" ${photo?'hidden':''}>
     <label for="kwh">${tr('Consumo del bimestre más alto (kWh)','Highest two-month consumption (kWh)')}</label><input id="kwh" type="number" inputmode="numeric" placeholder="${tr('Ej. 1500','e.g. 1500')}"><div class="hint">${tr('En la gráfica de consumo histórico del recibo: el número más alto.','On the consumption history chart of your bill: the highest number.')}</div>
     <label for="pay">${tr('¿Cuánto paga en promedio por bimestre? (MXN)','How much do you pay on average every two months? (MXN)')}</label><input id="pay" type="number" inputmode="numeric" placeholder="${tr('Ej. 3500','e.g. 3500')}">
@@ -304,7 +304,7 @@ async function recibo(skipLine){track('cotizar');
     <button class="btn btn-y" id="calc" type="button">${tr('Ver mi cotización','See my quote')}</button>
    </div>`);
   acts([]);
-  if(photo){$('photoBtn').onclick=()=>$('file').click();$('manBtn').onclick=()=>{$('man').hidden=false;$('manBtn').hidden=true;verBtn('calc')};$('file').onchange=leer}
+  if(photo){$('photoBtn').onclick=()=>$('file').click();$('file').onchange=leer}
   ['kwh','pay','nom'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('calc').click()}}));
   $('calc').onclick=()=>{const k=parseFloat($('kwh').value);if(!(k>0)){$('kwh').focus();return}track('datos_manual');FUENTE='manual';
     pedirTel({kwhMax:k,pago:parseFloat($('pay').value)||0,nombre:$('nom').value.trim(),tarifa:''})};
@@ -334,25 +334,25 @@ function parseCFE(raw){
   out.kwhMax=per.length?Math.round(Math.max(...per)):0;
   return out;
 }
+let NUMPRE='',ARCH='';
+function nuevoNum(){const n=new Date();return 'VF-'+n.toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900)+100)}
 async function leer(e){
   const f=e.target.files[0];if(!f)return;$('file').value='';
   const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
-  $('err').hidden=true;
-  if(!isPdf){ // las fotos no se leen solas fuera de claude.ai: datos a mano
-    $('prev').src=URL.createObjectURL(f);$('prev').hidden=false;
-    $('man').hidden=false;$('manBtn').hidden=true;
-    $('err').textContent=tr('Con la foto a la vista, escriba aquí abajo el consumo más alto de la gráfica y lo que paga. Si tiene el PDF de CFE, súbalo y lo leo yo sola.','With the photo in front of you, type below the highest consumption on the chart and what you pay. If you have the CFE PDF, upload it and I\'ll read it myself.');$('err').hidden=false;$('kwh').focus();verBtn('calc');return}
+  $('err').hidden=true;NUMPRE=nuevoNum();ARCH='';
   $('photoBtn').disabled=true;$('photoBtn').textContent=tr('Leyendo su recibo…','Reading your bill…');
   say(tr('Déjeme revisar su recibo… un momentito.','Let me check your bill… just a moment.'),'revisar');
-  try{
-    const d=parseCFE(await pdfText(f));
-    if(!d.kwhMax)throw 0;
-    track('recibo_pdf');FUENTE='pdf';pedirTel(d);
-  }catch(x){
-    $('err').textContent=tr('No pude leer bien ese archivo. Intente con el PDF de CFE o escriba sus datos.','I couldn\'t read that file properly. Try the CFE PDF or type your details.');$('err').hidden=false;
-    $('man').hidden=false;$('manBtn').hidden=true;$('photoBtn').disabled=false;$('photoBtn').textContent=tr('📄 Intentar con otro archivo','📄 Try another file');verBtn('calc');
-    say(tr('Mmm, no pude leer bien su recibo. ¿Me ayuda con otro archivo, o escribiendo sus datos?','Hmm, I couldn\'t read your bill properly. Could you help me with another file, or by typing your details?'),'error');
-  }
+  let d=null;
+  try{const fd=new FormData();fd.append('file',f);fd.append('num',NUMPRE);
+    const r=await (await fetch('/recibo.php',{method:'POST',body:fd})).json();
+    if(r.archivo)ARCH=r.archivo;
+    if(r.ok&&r.kwhMax>0)d={kwhMax:r.kwhMax,pago:r.pago||0,nombre:r.nombre||'',tarifa:r.tarifa||''};
+  }catch(x){}
+  if(!d&&isPdf){try{const p=parseCFE(await pdfText(f));if(p.kwhMax)d=p}catch(x){}}
+  $('photoBtn').disabled=false;$('photoBtn').textContent=tr('📄 Subir mi recibo (PDF o foto)','📄 Upload my bill (PDF or photo)');
+  FUENTE=isPdf?'pdf':'foto';
+  if(d){track('recibo_pdf');pedirTel(d)}
+  else{track('recibo_sin_leer');pedirTel({kwhMax:0,pago:0,nombre:'',tarifa:'',sinLeer:true})}
 }
 
 
@@ -366,7 +366,7 @@ function pedirTel(d){
   if($('telw'))$('telw').remove();
   $('photoBtn').hidden=true;$('manBtn').hidden=true;$('man').hidden=true;$('err').hidden=true;$('prev').hidden=true;
   const w=document.createElement('div');w.id='telw';
-  w.innerHTML=`<p><b>${tr('¡Su cotización está lista!','Your quote is ready!')}</b> ${tr('¿A nombre de quién y a qué WhatsApp se la mando?','Whose name and which WhatsApp number should I send it to?')}</p>
+  w.innerHTML=`<p><b>${d.sinLeer?tr('¡Recibí su recibo!','I got your bill!'):tr('¡Su cotización está lista!','Your quote is ready!')}</b> ${tr('¿A nombre de quién y a qué WhatsApp se la mando?','Whose name and which WhatsApp number should I send it to?')}</p>
    <label for="tnom">${tr('Su nombre','Your name')}</label><input id="tnom" type="text" autocomplete="name" value="${esc(tit(d.nombre||''))}">
    <label for="tel">${tr('Su WhatsApp','Your WhatsApp number')}</label><div class="telrow"><select id="tpre" aria-label="${tr('Prefijo del país','Country code')}">${PREFS.map(([c,n])=>`<option value="${c}"${c==='52'?' selected':''}>${n.split(" ")[0]} +${c} ${n.split(" ").slice(1).join(" ")}</option>`).join('')}</select><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="${tr('Ej. 984 123 4567','e.g. 984 123 4567')}"></div>
    <p class="pref"><b>${tr('¿Qué prefiere?','What would you prefer?')}</b></p>
@@ -418,17 +418,18 @@ async function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa='',telefono='',pre
   card(null);acts([]);
   const kw=kwhMax/days/SUN, raw=Math.ceil(kw*1000/PANEL), n=Math.max(4,raw+(raw%2));
   const now=new Date(), until=new Date(now.getTime()+VALID*864e5);
-  const num='VF-'+now.toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900)+100);
+  const num=NUMPRE||nuevoNum();NUMPRE='';const sinLeer=!(kwhMax>0);
   Q={n,big:n>50,kwhMax,pay,nombre,tarifa,tel:telefono,pref,cuando,codigo,num,fecha:now.toLocaleDateString(LOC),hasta:until.toLocaleDateString(LOC)};
-  if(!Q.big){Q.kwp=n*PANEL/1000;Q.price=KITS[n];Q.priceIva=Q.price*IVA;Q.inv=invTxt(Q.kwp);Q.prod=Q.kwp*SUN*60;Q.years=pay>0?Q.priceIva/(pay*6):0}
-  try{const body=JSON.stringify({num:Q.num,nombre:Q.nombre||'',telefono:Q.tel||'',idioma:LANG,fuente:FUENTE,kwh:Math.round(kwhMax),pago:Math.round(pay)||null,tarifa:tarifa,paneles:Q.big?null:n,kw:Q.kwp||null,inversor:Q.inv||'',precio:Q.priceIva?Math.round(Q.priceIva):null,anios:Q.years?Math.round(Q.years*10)/10:null,medida:Q.big,prefiere:Q.pref||'',cuando:Q.cuando||'',codigo:Q.codigo||''});if(navigator.sendBeacon)navigator.sendBeacon('/cotizaciones.php',new Blob([body],{type:'text/plain'}));else fetch('/cotizaciones.php',{method:'POST',body,keepalive:true})}catch(e){}
-  if(Q.tel){try{gtag('event','generate_lead',{origen:'valefab.mx',idioma:LANG,fuente:'recibo_pdf'});}catch(e){}
+  if(sinLeer){Q.big=false;Q.sinLeer=true}
+  else if(!Q.big){Q.kwp=n*PANEL/1000;Q.price=KITS[n];Q.priceIva=Q.price*IVA;Q.inv=invTxt(Q.kwp);Q.prod=Q.kwp*SUN*60;Q.years=pay>0?Q.priceIva/(pay*6):0}
+  try{const body=JSON.stringify({num:Q.num,nombre:Q.nombre||'',telefono:Q.tel||'',idioma:LANG,fuente:FUENTE,kwh:Math.round(kwhMax),pago:Math.round(pay)||null,tarifa:tarifa,paneles:(Q.big||sinLeer)?null:n,kw:Q.kwp||null,inversor:Q.inv||'',precio:Q.priceIva?Math.round(Q.priceIva):null,anios:Q.years?Math.round(Q.years*10)/10:null,medida:Q.big,prefiere:Q.pref||'',cuando:Q.cuando||'',codigo:Q.codigo||'',archivo:ARCH||'',sin_leer:sinLeer});if(navigator.sendBeacon)navigator.sendBeacon('/cotizaciones.php',new Blob([body],{type:'text/plain'}));else fetch('/cotizaciones.php',{method:'POST',body,keepalive:true})}catch(e){}
+  if(Q.tel&&!sinLeer){try{gtag('event','generate_lead',{origen:'valefab.mx',idioma:LANG,fuente:'recibo_pdf'});}catch(e){}
     const paq=Q.big?'más de 50 paneles (a la medida)':`${Q.n} paneles, ${Q.kwp.toFixed(2)} kW, ${mxn(Q.priceIva)} con IVA`;
     try{fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({nombre:Q.nombre||'',telefono:Q.tel,email:'',importe:Q.pay>0?mxn(Q.pay)+' por bimestre':'',kwh:Math.round(Q.kwhMax),paquete:paq+' · cotización '+Q.num,mensaje:(Q.pref==='llamada'?'Pidió cotización en valefab.mx y PIDE LLAMADA / VISITA: '+Q.cuando:'Pidió cotización en valefab.mx (NO la vio en pantalla): MANDARLE LA COTIZACIÓN POR WHATSAPP')+(Q.codigo?' · CÓDIGO: '+Q.codigo:'')+(EN?' · CLIENTE EN INGLÉS: escribirle en inglés':''),origen:'valefab.mx – '+(FUENTE==='pdf'?'recibo PDF':'datos a mano')+(EN?' (inglés)':''),idioma:LANG})}).then(()=>track('lead')).catch(()=>{})}catch(e){}}
   if(Q.tel){const w=$('telw');if(w)w.remove();
-    card(`<div class="ok" id="enviada"><b>${tr('✅ ¡Listo, '+esc(Q.nombre||'')+'!','✅ Done, '+esc(Q.nombre||'')+'!')}</b><br>${tr('Le mandamos su cotización '+Q.num+' por WhatsApp al '+esc(Q.tel)+' en unos minutos.','We will send your quote '+Q.num+' to your WhatsApp '+esc(Q.tel)+' in a few minutes.')}</div>`);
+    card(`<div class="ok" id="enviada"><b>${tr('✅ ¡Listo, '+esc(Q.nombre||'')+'!','✅ Done, '+esc(Q.nombre||'')+'!')}</b><br>${tr('Le mandamos su cotización '+Q.num+' por WhatsApp al '+esc(Q.tel)+' muy pronto.','We will send your quote '+Q.num+' to your WhatsApp '+esc(Q.tel)+' very soon.')}</div>`);
     acts([[tr('💬 Escribir por WhatsApp','💬 Message on WhatsApp'),()=>{track('whatsapp');open('https://wa.me/'+WA,'_blank')}],[tr('¿Cómo funciona?','How does it work?'),()=>como(0),'btn btn-o']]);
-    say(Q.pref==='llamada'?tr('¡Perfecto! Le llamamos '+Q.cuando+' y le mandamos su cotización por WhatsApp.','Perfect! We will call you '+Q.cuando+' and send your quote on WhatsApp.'):tr('¡Listo! En unos minutos le llega su cotización por WhatsApp.','Done! Your quote will reach your WhatsApp in a few minutes.'),'cotiz');return}
+    say(Q.pref==='llamada'?tr('¡Perfecto! Le llamamos '+Q.cuando+' y le mandamos su cotización por WhatsApp.','Perfect! We will call you '+Q.cuando+' and send your quote on WhatsApp.'):tr('¡Listo! Muy pronto le llega su cotización por WhatsApp.','Done! Your quote will reach your WhatsApp very soon.'),'cotiz');return}
   await say(tr('Listo, ya revisé su recibo. Aquí está su cotización.','Done, I\'ve checked your bill. Here is your quote.'),'cotiz');
   render();say(PAGO,'pago');
 }

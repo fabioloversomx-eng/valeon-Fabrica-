@@ -34,7 +34,7 @@ $r = [
   'nombre'  => substr(trim(preg_replace('/[^\p{L}0-9 .\'-]/u', '', (string)($in['nombre'] ?? ''))), 0, 60),
   'telefono'=> substr(preg_replace('/\D/', '', (string)($in['telefono'] ?? '')), 0, 15),
   'idioma'  => ($in['idioma'] ?? '') === 'en' ? 'en' : 'es',
-  'fuente'  => ($in['fuente'] ?? '') === 'pdf' ? 'pdf' : 'manual',
+  'fuente'  => in_array($in['fuente'] ?? '', ['pdf','foto','recibo'], true) ? $in['fuente'] : 'manual',
   'kwh'     => $num($in['kwh'] ?? null),
   'pago'    => $num($in['pago'] ?? null),
   'tarifa'  => $str($in['tarifa'] ?? '', 6),
@@ -46,7 +46,10 @@ $r = [
   'medida'  => !empty($in['medida']),
   'prefiere'=> (($in['prefiere'] ?? '') === 'llamada') ? 'llamada' : 'cotizacion',
   'cuando'  => substr(trim(preg_replace('/[^\p{L}0-9 .\/()·:,-]/u', '', (string)($in['cuando'] ?? ''))), 0, 60),
-  'codigo'  => substr(strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($in['codigo'] ?? ''))), 0, 20),
+  'codigo'  => substr(strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($in['codigo'] ?? ''))), 0, 20),  'archivo' => preg_replace('/[^A-Za-z0-9.\-]/', '', (string)($in['archivo'] ?? '')),
+  'recibo'  => '',
+  'sin_leer'=> !empty($in['sin_leer']),
 ];
+if ($r['archivo']) $r['recibo'] = 'https://valefab.mx/recibo.php?ver=' . $KEY . '&f=' . $r['archivo'];
 file_put_contents($file, json_encode($r, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
 http_response_code(204);
