@@ -306,7 +306,7 @@ async function recibo(skipLine){track('cotizar');
   if(photo){$('photoBtn').onclick=()=>$('file').click();$('manBtn').onclick=()=>{$('man').hidden=false;$('manBtn').hidden=true;verBtn('calc')};$('file').onchange=leer}
   ['kwh','pay','nom'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('calc').click()}}));
   $('calc').onclick=()=>{const k=parseFloat($('kwh').value);if(!(k>0)){$('kwh').focus();return}track('datos_manual');FUENTE='manual';
-    pedirTel({kwhMax:k,pago:parseFloat($('pay').value)||0,nombre:$('nom').value.trim(),tarifa:'',manual:true})};
+    cotizar({kwhMax:k,pay:parseFloat($('pay').value)||0,nombre:$('nom').value.trim(),tarifa:''})};
 }
 const MES={ENE:0,FEB:1,MAR:2,ABR:3,MAY:4,JUN:5,JUL:6,AGO:7,SEP:8,OCT:9,NOV:10,DIC:11};
 function dt(d,m,y){return new Date(2000+ +y,MES[m],+d)}
@@ -361,10 +361,9 @@ function cuandoHTML(id){return `<div class="cuando" id="${id}"><label>${tr('¿Qu
 function cuandoVal(id){const w=$(id);if(!w)return '';return w.querySelector('.cdia').value+' · '+w.querySelector('.chora').value}
 // ===== WhatsApp del cliente después de leer el PDF de CFE =====
 function pedirTel(d){
-  if($('telw'))$('telw').remove();
   $('photoBtn').hidden=true;$('manBtn').hidden=true;$('man').hidden=true;$('err').hidden=true;$('prev').hidden=true;
   const w=document.createElement('div');w.id='telw';
-  w.innerHTML=`<p><b>${d.manual?tr('¡Listo, ya tengo sus datos!','Done, I have your details!'):tr('¡Listo, ya leí su recibo!','Done, I read your bill!')}</b> ${tr('¿A nombre de quién y a qué WhatsApp le enviamos su cotización?','Whose name and which WhatsApp number should we send your quote to?')}</p>
+  w.innerHTML=`<p><b>${tr('¡Listo, ya leí su recibo!','Done, I read your bill!')}</b> ${tr('¿A nombre de quién y a qué WhatsApp le enviamos su cotización?','Whose name and which WhatsApp number should we send your quote to?')}</p>
    <label for="tnom">${tr('Su nombre','Your name')}</label><input id="tnom" type="text" autocomplete="name" value="${esc(tit(d.nombre||''))}">
    <label for="tel">${tr('Su WhatsApp (10 dígitos)','Your WhatsApp number')}</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="${tr('Ej. 984 123 4567','e.g. 984 123 4567')}">
    <p class="pref"><b>${tr('¿Qué prefiere?','What would you prefer?')}</b></p>
@@ -375,7 +374,7 @@ function pedirTel(d){
    <div class="err" id="telerr" hidden></div>
    <button class="btn btn-y" id="telok" type="button">${tr('Continuar','Continue')}</button>`;
   $('photoBtn').after(w);w.querySelectorAll('input').forEach(enfoca);const sync=()=>{$('tcuando').hidden=w.querySelector('input[name=pref]:checked').value!=='llamada'};w.querySelectorAll('input[name=pref]').forEach(r=>r.onchange=sync);sync();
-  say(d.manual?tr('Perfecto. Déjeme su nombre y su WhatsApp y le muestro su cotización.','Perfect. Leave me your name and WhatsApp and I\'ll show you your quote.'):tr('Ya leí su recibo. Déjeme su nombre y su WhatsApp y le muestro su cotización.','I\'ve read your bill. Leave me your name and WhatsApp and I\'ll show you your quote.'),'revisar');
+  say(tr('Ya leí su recibo. Déjeme su nombre y su WhatsApp y le muestro su cotización.','I\'ve read your bill. Leave me your name and WhatsApp and I\'ll show you your quote.'),'revisar');
   const go=()=>{const t=$('tel').value.replace(/\D/g,''),nm=$('tnom').value.trim();
     if(nm.length<2){$('telerr').textContent=tr('Escriba su nombre.','Please type your name.');$('telerr').hidden=false;$('tnom').focus();return}
     if(t.length<10){$('telerr').textContent=tr('Escriba su WhatsApp a 10 dígitos.','Please type your WhatsApp number (at least 10 digits).');$('telerr').hidden=false;$('tel').focus();return}

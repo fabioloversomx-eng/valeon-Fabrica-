@@ -1,6 +1,6 @@
 // Prueba "como un cliente" de valefab.mx en teléfonos simulados.
 // Toca la pantalla como una persona (sin clics por código) y falla si un botón
-// no se ve o está tapado. Recorre: datos a mano, foto del recibo y PDF, siempre con nombre y WhatsApp antes del precio.
+// no se ve o está tapado. Recorre: datos a mano, foto del recibo, PDF → WhatsApp.
 // Uso: php -S 127.0.0.1:8099 -t deploy/valefab_site  &&  node deploy/tests/valefab_mobile.js
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
@@ -43,14 +43,6 @@ async function start(browser, phone) {
   await page.locator('#card').waitFor({ state: 'visible' });
   return { ctx, page, errs };
 }
-async function dejaWhatsApp(page, what) {
-  // Desde el 27/12 también los datos a mano y la foto piden nombre y WhatsApp antes del precio
-  await tap(page, page.locator('#tnom'), `Campo nombre (${what})`);
-  await page.keyboard.type('Juan Prueba');
-  await tap(page, page.locator('#tel'), `Campo WhatsApp (${what})`);
-  await page.keyboard.type('9840000000');
-  await tap(page, page.locator('#telok'), `Botón Continuar (${what})`);
-}
 async function expectQuote(page, what) {
   await page.locator('#quote').waitFor({ state: 'visible', timeout: 15000 });
   const t = await page.locator('#quote').innerText();
@@ -63,7 +55,6 @@ const FLOWS = {
     await tap(page, page.locator('#kwh'), 'Campo kWh');
     await page.keyboard.type('611');
     await tap(page, page.locator('#calc'), 'Botón Ver mi cotización (datos a mano)');
-    await dejaWhatsApp(page, 'datos a mano');
     await expectQuote(page, 'Datos a mano');
   },
   async foto(page) {
@@ -71,7 +62,6 @@ const FLOWS = {
     await tap(page, page.locator('#kwh'), 'Campo kWh (foto)');
     await page.keyboard.type('1500');
     await tap(page, page.locator('#calc'), 'Botón Ver mi cotización (foto)');
-    await dejaWhatsApp(page, 'foto');
     await expectQuote(page, 'Foto');
   },
   async pdf(page) {
