@@ -422,6 +422,8 @@ async function cotizar({kwhMax,days=60,pay=0,nombre='',tarifa='',telefono='',pre
   Q={n,big:n>50,kwhMax,pay,nombre,tarifa,tel:telefono,pref,cuando,codigo,num,fecha:now.toLocaleDateString(LOC),hasta:until.toLocaleDateString(LOC)};
   if(sinLeer){Q.big=false;Q.sinLeer=true}
   else if(!Q.big){Q.kwp=n*PANEL/1000;Q.price=KITS[n];Q.priceIva=Q.price*IVA;Q.inv=invTxt(Q.kwp);Q.prod=Q.kwp*SUN*60;Q.years=pay>0?Q.priceIva/(pay*6):0}
+  if(Q.tel&&!sinLeer&&!Q.big){try{const fd=new FormData();fd.append('num',Q.num);fd.append('tel',Q.tel);fd.append('file',pdfDoc().output('blob'),Q.num+'.pdf');
+    await Promise.race([fetch('/cotpdf.php',{method:'POST',body:fd}),new Promise(r=>setTimeout(r,8000))])}catch(e){}}
   try{const body=JSON.stringify({num:Q.num,nombre:Q.nombre||'',telefono:Q.tel||'',idioma:LANG,fuente:FUENTE,kwh:Math.round(kwhMax),pago:Math.round(pay)||null,tarifa:tarifa,paneles:(Q.big||sinLeer)?null:n,kw:Q.kwp||null,inversor:Q.inv||'',precio:Q.priceIva?Math.round(Q.priceIva):null,anios:Q.years?Math.round(Q.years*10)/10:null,medida:Q.big,prefiere:Q.pref||'',cuando:Q.cuando||'',codigo:Q.codigo||'',archivo:ARCH||'',sin_leer:sinLeer});if(navigator.sendBeacon)navigator.sendBeacon('/cotizaciones.php',new Blob([body],{type:'text/plain'}));else fetch('/cotizaciones.php',{method:'POST',body,keepalive:true})}catch(e){}
   if(Q.tel&&!sinLeer){try{gtag('event','generate_lead',{origen:'valefab.mx',idioma:LANG,fuente:'recibo_pdf'});}catch(e){}
     const paq=Q.big?'más de 50 paneles (a la medida)':`${Q.n} paneles, ${Q.kwp.toFixed(2)} kW, ${mxn(Q.priceIva)} con IVA`;
@@ -464,7 +466,7 @@ function render(){
 
 // ===== PDF =====
 let downloads=null;
-async function pdf(){track('descarga_pdf');
+function pdfDoc(){
   const s=Q;const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'letter'});
   const N=[11,37,69],B=[21,101,192],M=[91,107,128];let y=20;
   const t=(txt,x,yy,o={})=>{d.setFont('helvetica',o.b?'bold':'normal');d.setFontSize(o.s||11);d.setTextColor(...(o.c||N));d.text(String(txt),x,yy,o.a?{align:o.a}:undefined)};
@@ -490,6 +492,10 @@ async function pdf(){track('descarga_pdf');
   }
   t(EN?('Quote valid for '+VALID+' days (until '+s.hasta+'). Price confirmed at the free technical visit.'):('Cotización válida '+VALID+' días (hasta el '+s.hasta+'). Precio confirmado en la visita técnica gratuita.'),20,y,{s:9,c:M});y+=10;
   t('Johana · Valefab Solar · WhatsApp +52 984 254 5604',20,y,{b:1,s:11});
+  return d;
+}
+async function pdf(){track('descarga_pdf');
+  const s=Q,d=pdfDoc();
   const name=tr('Cotizacion_Valefab_','Valefab_Quote_')+s.num+'.pdf';
   try{
     if(downloads){await downloads.save({filename:name,data:d.output('blob')});return}

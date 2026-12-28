@@ -43,7 +43,7 @@ $block = $mime === 'application/pdf'
   ? ['type' => 'document', 'source' => ['type' => 'base64', 'media_type' => $mime, 'data' => $data]]
   : ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => $mime, 'data' => $data]];
 $prompt = 'Esto debería ser un recibo de luz de CFE (México). Léelo como lo haría una persona. '
-  . 'Responde SOLO con un JSON, sin texto alrededor: {"es_recibo":true|false,"nombre":"titular del servicio o vacío","tarifa":"ej. 1C, 1D, DAC, PDBT o vacío",'
+  . 'Responde SOLO con un JSON, sin texto alrededor: {"es_recibo":true|false,"nombre":"titular del servicio escrito como se dice: nombre(s) y después apellidos, ej. Giovanni Lo Verso (en el recibo suele venir al revés); vacío si no hay","tarifa":"ej. 1C, 1D, DAC, PDBT o vacío",'
   . '"historial":[{"periodo":"texto","kwh":número,"dias":número o null}],"kwh_periodo_actual":número o null,"dias_periodo_actual":número o null,"total_a_pagar":número o null}. '
   . 'El historial sale de la tabla/gráfica de consumo histórico (todas las filas que veas). Si es recibo mensual, pon dias≈30. Números sin comas ni símbolos. JSON compacto en una sola línea, máximo 14 filas de historial.';
 $req = json_encode([

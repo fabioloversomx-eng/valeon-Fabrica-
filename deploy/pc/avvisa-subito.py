@@ -41,8 +41,11 @@ def mxn(v):
         return ""
 
 
-def send(to, text):
-    body = json.dumps({"recipient": to, "message": text}).encode()
+def send(to, text, media=""):
+    d = {"recipient": to, "message": text}
+    if media:
+        d["media_path"] = media
+    body = json.dumps(d).encode()
     req = urllib.request.Request(BRIDGE, data=body, headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
@@ -69,14 +72,23 @@ def destino(tel):
     return None, d
 
 
-def pdf_link(num, tel10):
-    k = hashlib.sha256(f"{num}|{tel10}".encode()).hexdigest()[:10]
+def pdf_link(num, tel_digits):
+    """Descarga el PDF de la cotización (lo sube la página). Devuelve (url, ruta local) o ("", "")."""
+    k = hashlib.sha256(f"{num}|{tel_digits}".encode()).hexdigest()[:10]
     url = f"{SITE}/cot/{num}-{k}.pdf"
-    try:
-        st, _ = get(url, 15)
-        return url if st == 200 else ""
-    except Exception:
-        return ""
+    for _ in range(3):
+        try:
+            st, data = get(url, 30)
+            if st == 200 and data[:4] == b"%PDF":
+                os.makedirs(os.path.join(DIR, "cot"), exist_ok=True)
+                ruta = os.path.join(DIR, "cot", f"Cotizacion_Valefab_{num}.pdf")
+                with open(ruta, "wb") as f:
+                    f.write(data)
+                return url, ruta
+        except Exception:
+            pass
+        time.sleep(5)
+    return "", ""
 
 
 def cuando_simple(c):
@@ -92,7 +104,7 @@ def mensajes(c, link, ok_cliente):
     pan, kw, precio = c.get("paneles"), c.get("kw"), mxn(c.get("precio"))
     if en:
         lines = [f"Hi {nombre} 👋 this is Valefab Solar, from Playa del Carmen.",
-                 "Here is the quote you requested on our website 👇"]
+                 "Here is, in PDF, the quote you requested on our website 📄"]
         if link: lines.append(link)
         lines.append("☀️ Your consumption needs more than 50 panels: we'll prepare a custom quote with a free technical visit." if medida
                      else f"☀️ {pan} Valeon 640 W panels · {kw} kW · {precio} incl. VAT, installed, CFE paperwork included")
@@ -100,7 +112,7 @@ def mensajes(c, link, ok_cliente):
                      else "Johana, from our team, will call you today to answer your questions 🙂")
     else:
         lines = [f"Hola {nombre} 👋 le escribimos de Valefab Solar, de Playa del Carmen.",
-                 "Aquí está la cotización que pidió en nuestra página 👇"]
+                 "Le mando en PDF la cotización que pidió en nuestra página 📄"]
         if link: lines.append(link)
         lines.append("☀️ Su consumo necesita un sistema de más de 50 paneles: le preparamos una cotización a la medida con una visita técnica gratis." if medida
                      else f"☀️ {pan} paneles Valeon 640 W · {kw} kW · {precio} con IVA, instalado y con trámite CFE incluido")
@@ -155,10 +167,12 @@ def main():
             to, tel10 = destino(c.get("telefono"))
             if not (c.get("telefono") or "").strip():
                 continue  # sin teléfono: lo avisa la tarea de cada hora
-            link = pdf_link(num, tel10) if len(tel10) == 10 else ""
-            cli, grp = mensajes(c, link, bool(to))
+            link, ruta = pdf_link(num, tel10)
+            cli, grp = mensajes(c, "", bool(to))  # el PDF va como documento, no como link
+            if link:
+                grp = grp.replace(f"#{num}", f"📄 {link}\n#{num}")
             if to:
-                r = send(to, cli)
+                r = send(to, cli, ruta)
                 if r is None:
                     break  # puente apagado: reintento en el próximo giro
                 log("Cliente", num, to, "ok" if r else "FALLÓ")
