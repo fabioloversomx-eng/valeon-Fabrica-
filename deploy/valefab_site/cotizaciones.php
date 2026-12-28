@@ -8,6 +8,17 @@ $KEY = 'vf7Kq2';
 $file = dirname(__DIR__) . '/vf_cotizaciones.jsonl';
 if (!is_writable(dirname($file))) { $file = __DIR__ . '/.vf_cotizaciones.jsonl'; }
 
+// Las cotizaciones ya mandadas al instante por el PC de Fabio (avvisa-subito.py) se marcan aquí:
+// ?sent=K&num=VF-...  -> marca;  ?list=K -> no las incluye (las manda ya el PC); &todos=1 -> todas (para reportes)
+$sentFile = dirname($file) . '/' . (strpos(basename($file), '.') === 0 ? '.' : '') . 'vf_enviados.txt';
+$sent = is_file($sentFile) ? array_flip(file($sentFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)) : [];
+if (isset($_GET['sent'])) {
+  header('Content-Type: application/json');
+  if ($_GET['sent'] !== $KEY) { http_response_code(403); echo '{}'; exit; }
+  $n = preg_replace('/[^A-Za-z0-9\-]/', '', (string)($_GET['num'] ?? ''));
+  if ($n && !isset($sent[$n])) file_put_contents($sentFile, $n . "\n", FILE_APPEND | LOCK_EX);
+  echo json_encode(['ok' => (bool)$n]); exit;
+}
 if (isset($_GET['list'])) {
   header('Content-Type: application/json');
   if ($_GET['list'] !== $KEY) { http_response_code(403); echo '[]'; exit; }
@@ -16,7 +27,10 @@ if (isset($_GET['list'])) {
   if (is_file($file)) {
     foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $l) {
       $r = json_decode($l, true);
-      if ($r && (!$since || strcmp($r['fecha'], $since) > 0)) $out[] = $r;
+      if (!$r || ($since && strcmp($r['fecha'], $since) <= 0)) continue;
+      $r['enviado'] = isset($sent[$r['num'] ?? '']);
+      if ($r['enviado'] && empty($_GET['todos'])) continue;
+      $out[] = $r;
     }
   }
   echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);

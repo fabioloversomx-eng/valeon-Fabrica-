@@ -1,0 +1,170 @@
+# Cotizaciones de valefab.mx al instante (Fabio 27/12/2026: "la cotización tiene que llegar enseguida").
+# Corre en el PC de Fabio junto al puente de WhatsApp (AVVIA-WhatsApp-Valeon.bat la arranca).
+# Cada 45 segundos mira las cotizaciones nuevas del sitio y, con el número Valeon de este PC,
+# manda la cotización al cliente y la copia al grupo "Oficina playa Valefab".
+# Los recibos que el sitio no pudo leer los deja a la tarea de cada hora (Claude los lee).
+import json, os, time, hashlib, urllib.request, urllib.error, datetime
+
+KEY = "vf7Kq2"
+SITE = "https://valefab.mx"
+BRIDGE = "http://127.0.0.1:8080/api/send"
+GRUPO = "120363419903788280@g.us"
+DIR = os.path.dirname(os.path.abspath(__file__))
+STATE = os.path.join(DIR, "avvisa-subito-estado.json")
+LOG = os.path.join(DIR, "avvisa-subito.log")
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) valefab-avisos"}
+
+
+def log(*a):
+    line = datetime.datetime.now().strftime("%d/%m %H:%M:%S ") + " ".join(str(x) for x in a)
+    print(line)
+    try:
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except OSError:
+        pass
+
+
+def get(url, timeout=30):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.status, r.read()
+
+
+def mxn(v):
+    try:
+        return "${:,.0f}".format(float(v))
+    except (TypeError, ValueError):
+        return ""
+
+
+def send(to, text):
+    body = json.dumps({"recipient": to, "message": text}).encode()
+    req = urllib.request.Request(BRIDGE, data=body, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read() or b"{}").get("success", False)
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        log("WhatsApp no responde:", e)
+        return None  # puente apagado: reintentar después
+
+
+def destino(tel):
+    d = "".join(c for c in str(tel) if c.isdigit())
+    if len(d) == 10:
+        if len(set(d)) == 1 or d in ("1234567890", "9840000000"):
+            return None, d
+        return "52" + d, d
+    if len(d) > 10:
+        return d, d  # extranjero con prefijo
+    return None, d
+
+
+def pdf_link(num, tel10):
+    k = hashlib.sha256(f"{num}|{tel10}".encode()).hexdigest()[:10]
+    url = f"{SITE}/cot/{num}-{k}.pdf"
+    try:
+        st, _ = get(url, 15)
+        return url if st == 200 else ""
+    except Exception:
+        return ""
+
+
+def cuando_simple(c):
+    t = (c or "").replace(" · ", ", ").replace("Mañana (9 a 12)", "en la mañana (9 a 12)")
+    return t[:1].lower() + t[1:]
+
+
+def mensajes(c, link, ok_cliente):
+    nombre = (c.get("nombre") or "").strip().split(" ")[0].title()
+    en = c.get("idioma") == "en"
+    llamada = c.get("prefiere") == "llamada"
+    medida = bool(c.get("medida"))
+    pan, kw, precio = c.get("paneles"), c.get("kw"), mxn(c.get("precio"))
+    if en:
+        lines = [f"Hi {nombre} 👋 this is Valefab Solar, from Playa del Carmen.",
+                 "Here is the quote you requested on our website 👇"]
+        if link: lines.append(link)
+        lines.append("☀️ Your consumption needs more than 50 panels: we'll prepare a custom quote with a free technical visit." if medida
+                     else f"☀️ {pan} Valeon 640 W panels · {kw} kW · {precio} incl. VAT, installed, CFE paperwork included")
+        lines.append(f"We'll call you {cuando_simple(c.get('cuando'))} as you asked, to book the free technical visit 🙂" if llamada
+                     else "Johana, from our team, will call you today to answer your questions 🙂")
+    else:
+        lines = [f"Hola {nombre} 👋 le escribimos de Valefab Solar, de Playa del Carmen.",
+                 "Aquí está la cotización que pidió en nuestra página 👇"]
+        if link: lines.append(link)
+        lines.append("☀️ Su consumo necesita un sistema de más de 50 paneles: le preparamos una cotización a la medida con una visita técnica gratis." if medida
+                     else f"☀️ {pan} paneles Valeon 640 W · {kw} kW · {precio} con IVA, instalado y con trámite CFE incluido")
+        lines.append(f"Le llamamos {cuando_simple(c.get('cuando'))} como nos pidió, para agendar la visita técnica gratis a su casa 🙂" if llamada
+                     else "Johana, de nuestro equipo, le llama hoy para resolver sus dudas 🙂")
+    cliente = "\n".join(lines)
+
+    hora = (c.get("fecha") or "")[11:16]
+    g = [f"🔔 Nueva cotización en valefab.mx – {hora}",
+         f"👤 {c.get('nombre') or 'sin nombre'} · WA {c.get('telefono') or '—'}",
+         "☀️ más de 50 paneles, a la medida" if medida else f"☀️ {pan} paneles {kw} kW · {precio} · paga {mxn(c.get('pago')) or '—'}/bim"]
+    if link: g.append(f"📄 {link}")
+    if c.get("recibo"): g.append(f"🧾 Recibo: {c['recibo']}")
+    if en: g.append("🇺🇸 cliente en inglés")
+    if c.get("codigo"): g.append(f"🎟️ Código: {c['codigo']}")
+    g.append("✅ Ya se le mandó la cotización por WhatsApp (al instante)" if ok_cliente else "⚠️ número no válido, no se le mandó nada")
+    g.append(f"#{c.get('num')}")
+    if ok_cliente:
+        if llamada:
+            g.append(f"📅 PIDE LLAMADA / VISITA: {c.get('cuando')}")
+            g.append(f"👉 Zury, llámale {cuando_simple(c.get('cuando'))} y agenda la visita 📞")
+        else:
+            g.append("👉 Zury, llámale ahora 📞")
+    return cliente, "\n".join(g)
+
+
+def main():
+    st = {}
+    if os.path.exists(STATE):
+        try:
+            st = json.load(open(STATE, encoding="utf-8"))
+        except ValueError:
+            st = {}
+    if "desde" not in st:  # primera vez: solo las nuevas desde ahora
+        st["desde"] = (datetime.datetime.now() - datetime.timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M:%S")
+    st.setdefault("hechas", [])
+    log("Arranco. Miro cotizaciones nuevas desde", st["desde"])
+    while True:
+        try:
+            code, raw = get(f"{SITE}/cotizaciones.php?list={KEY}&since={st['desde']}")
+            lista = json.loads(raw.decode("utf-8"))
+        except Exception as e:
+            log("No pude leer el sitio:", e)
+            time.sleep(90)
+            continue
+        for c in lista:
+            num = c.get("num") or ""
+            if not num or num in st["hechas"] or num.startswith("VF-TEST"):
+                continue
+            if c.get("sin_leer"):
+                continue  # recibo no leído: lo resuelve la tarea de cada hora
+            to, tel10 = destino(c.get("telefono"))
+            if not (c.get("telefono") or "").strip():
+                continue  # sin teléfono: lo avisa la tarea de cada hora
+            link = pdf_link(num, tel10) if len(tel10) == 10 else ""
+            cli, grp = mensajes(c, link, bool(to))
+            if to:
+                r = send(to, cli)
+                if r is None:
+                    break  # puente apagado: reintento en el próximo giro
+                log("Cliente", num, to, "ok" if r else "FALLÓ")
+            r2 = send(GRUPO, grp)
+            if r2 is None:
+                break
+            log("Grupo", num, "ok" if r2 else "FALLÓ")
+            st["hechas"] = (st["hechas"] + [num])[-500:]
+            json.dump(st, open(STATE, "w", encoding="utf-8"))
+            try:
+                get(f"{SITE}/cotizaciones.php?sent={KEY}&num={num}")
+            except Exception as e:
+                log("No pude marcar", num, e)
+        time.sleep(45)
+
+
+if __name__ == "__main__":
+    main()
