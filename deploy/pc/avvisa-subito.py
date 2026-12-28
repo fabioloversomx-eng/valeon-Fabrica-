@@ -3,7 +3,7 @@
 # Cada 45 segundos mira las cotizaciones nuevas del sitio y, con el número Valeon de este PC,
 # manda la cotización al cliente y la copia al grupo "Oficina playa Valefab".
 # Los recibos que el sitio no pudo leer los deja a la tarea de cada hora (Claude los lee).
-import json, os, time, hashlib, urllib.request, urllib.error, datetime
+import json, os, sys, time, hashlib, urllib.request, urllib.error, datetime
 
 KEY = "vf7Kq2"
 SITE = "https://valefab.mx"
@@ -150,7 +150,15 @@ def main():
         st["desde"] = (datetime.datetime.now() - datetime.timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M:%S")
     st.setdefault("hechas", [])
     log("Arranco. Miro cotizaciones nuevas desde", st["desde"])
+    yo = os.path.abspath(__file__)
+    mi_hora = os.path.getmtime(yo)
     while True:
+        try:  # si Claude actualiza este archivo, me reinicio solo (sin tocar las ventanas)
+            if os.path.getmtime(yo) != mi_hora:
+                log("Versión nueva del programa: me reinicio")
+                os.execv(sys.executable, [sys.executable, yo])
+        except OSError:
+            pass
         try:
             code, raw = get(f"{SITE}/cotizaciones.php?list={KEY}&since={st['desde']}")
             lista = json.loads(raw.decode("utf-8"))
@@ -179,7 +187,11 @@ def main():
                 if not r:
                     cli, grp = mensajes(c, link, False)
                     grp = grp.replace("⚠️ número no válido, no se le mandó nada", "⚠️ WhatsApp no aceptó el número: llamarle o escribirle a mano")
-            r2 = send(GRUPO, grp)
+            time.sleep(4)  # pausa entre el cliente y el grupo (Fabio 28/12: la copia al grupo se perdía)
+            r2 = send(GRUPO, grp, ruta)  # al grupo también el PDF, con el texto abajo
+            if r2 is not True:
+                time.sleep(6)
+                r2 = send(GRUPO, grp, ruta)
             if r2 is None:
                 break
             log("Grupo", num, "ok" if r2 else "FALLÓ")
