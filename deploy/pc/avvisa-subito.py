@@ -47,6 +47,12 @@ def send(to, text):
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.loads(r.read() or b"{}").get("success", False)
+    except urllib.error.HTTPError as e:  # el puente respondió pero no pudo mandar
+        try:
+            log("No se pudo mandar a", to, ":", json.loads(e.read() or b"{}").get("message"))
+        except Exception:
+            log("No se pudo mandar a", to, ":", e)
+        return False
     except (urllib.error.URLError, OSError, ValueError) as e:
         log("WhatsApp no responde:", e)
         return None  # puente apagado: reintentar después
@@ -156,6 +162,9 @@ def main():
                 if r is None:
                     break  # puente apagado: reintento en el próximo giro
                 log("Cliente", num, to, "ok" if r else "FALLÓ")
+                if not r:
+                    cli, grp = mensajes(c, link, False)
+                    grp = grp.replace("⚠️ número no válido, no se le mandó nada", "⚠️ WhatsApp no aceptó el número: llamarle o escribirle a mano")
             r2 = send(GRUPO, grp)
             if r2 is None:
                 break
