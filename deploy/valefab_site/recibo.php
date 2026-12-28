@@ -45,10 +45,10 @@ $block = $mime === 'application/pdf'
 $prompt = 'Esto debería ser un recibo de luz de CFE (México). Léelo como lo haría una persona. '
   . 'Responde SOLO con un JSON, sin texto alrededor: {"es_recibo":true|false,"nombre":"titular del servicio o vacío","tarifa":"ej. 1C, 1D, DAC, PDBT o vacío",'
   . '"historial":[{"periodo":"texto","kwh":número,"dias":número o null}],"kwh_periodo_actual":número o null,"dias_periodo_actual":número o null,"total_a_pagar":número o null}. '
-  . 'El historial sale de la tabla/gráfica de consumo histórico (todas las filas que veas). Si es recibo mensual, pon dias≈30. Números sin comas ni símbolos.';
+  . 'El historial sale de la tabla/gráfica de consumo histórico (todas las filas que veas). Si es recibo mensual, pon dias≈30. Números sin comas ni símbolos. JSON compacto en una sola línea, máximo 14 filas de historial.';
 $req = json_encode([
   'model' => 'claude-haiku-5-5',
-  'max_tokens' => 1200,
+  'max_tokens' => 4000,
   'messages' => [['role' => 'user', 'content' => [$block, ['type' => 'text', 'text' => $prompt]]]],
 ]);
 $ch = curl_init('https://api.anthropic.com/v1/messages');
@@ -59,6 +59,7 @@ $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close
 if ($code !== 200 || !$res) $fail('api_' . $code, ['archivo' => $name]);
 $txt = '';
 foreach ((json_decode($res, true)['content'] ?? []) as $c) if (($c['type'] ?? '') === 'text') $txt .= $c['text'];
+@file_put_contents($dir . '/_lecturas.log', date('c') . ' ' . $name . ' ' . str_replace("\n", ' ', mb_substr($txt, 0, 1500)) . "\n", FILE_APPEND);
 if (!preg_match('/\{.*\}/s', $txt, $m)) $fail('sin_json', ['archivo' => $name]);
 $j = json_decode($m[0], true);
 if (!is_array($j) || empty($j['es_recibo'])) $fail('no_es_recibo', ['archivo' => $name]);
