@@ -17,7 +17,10 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) valefab-avisos"}
 
 def log(*a):
     line = datetime.datetime.now().strftime("%d/%m %H:%M:%S ") + " ".join(str(x) for x in a)
-    print(line)
+    try:
+        print(line)
+    except UnicodeEncodeError:
+        print(line.encode('ascii', 'replace').decode())
     try:
         with open(LOG, "a", encoding="utf-8") as f:
             f.write(line + "\n")
